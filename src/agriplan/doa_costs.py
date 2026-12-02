@@ -51,12 +51,20 @@ def download(drive_id: str, dest: Path) -> Path:
 
 
 _TITLE = re.compile(
-    r"Table\s*[\d.]+\s*:?\s*Cost of cultivation per acre of\s+(?P<crop>.+?)\s*"
+    r"Table\s*:?\s*[\d.]+\s*:?\s*Cost of cultivation per acre of\s+(?P<crop>.+?)\s*"
     r"\((?P<system>[^)]*)\)\s*[-–]?\s*(?P<district>.+?)\s*(?:district)?\s*Operation", re.I)
 
 
 def _season(label: str) -> str:
-    return re.sub(r"\s+", " ", label.replace("Cost of Cultivation", "").replace("–", " ")).strip(" -")
+    s = re.sub(r"\s+", " ", label.replace("Cost of Cultivation", "").replace("–", " ")).strip(" -")
+    s = re.sub(r"^Yala\s+(?=\d{4}/\d{2}\s+Maha)", "", s)      # 'Yala 2023/24 Maha' -> '2023/24 Maha'
+    return s
+
+
+def _district(d: str) -> str:
+    d = re.sub(r"\s*(Reported|Percent).*$", "", d, flags=re.I)
+    d = re.sub(r"\s*district\s*$", "", d, flags=re.I)
+    return re.sub(r"\s+", " ", d).strip(" -–").title().replace("Nuwaraeliya", "Nuwara Eliya").replace("Nuwara-Eliya", "Nuwara Eliya")
 
 
 def parse_pdf(path: str | Path, source_label: str, source_url: str | None = None) -> pd.DataFrame:
@@ -78,8 +86,8 @@ def parse_pdf(path: str | Path, source_label: str, source_url: str | None = None
         exc_nums = [_n(x) for x in re.findall(_NUM, exc.group(1))][:4]
         rows.append({
             "crop_raw": m.group("crop").strip(" -–"),
-            "system": m.group("system").strip().lower(),
-            "district": re.sub(r"\s+", " ", m.group("district")).strip(" -–").title(),
+            "system": re.sub(r"[\s-]+", "-", m.group("system").strip().lower()),
+            "district": _district(m.group("district")),
             "season": _season(source_label),
             "cost_incl_imputed_lkr_per_acre": inc_nums[-1],
             "cost_excl_imputed_lkr_per_acre": exc_nums[-1],

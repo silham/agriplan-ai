@@ -3,6 +3,7 @@
 Usage: python scripts/build_costs.py
 Raw PDFs are cached under data/raw/doa (gitignored). Only the parsed, attributed table is published.
 """
+import re
 import sys
 from pathlib import Path
 
@@ -15,7 +16,8 @@ sys.path.insert(0, str(ROOT / "src"))
 from agriplan import doa_costs  # noqa: E402
 
 # Editions used (verified present on https://doa.gov.lk/sepc-downloads_en/ on 2026-12-02).
-WANT = ["2025 Yala", "2024/25 Maha", "2024 Yala", "2023/24 Maha", "2023 Yala", "2022/23 Maha"]
+# 2022/23 Maha and older are excluded: pre-dates the post-crisis cost level and some yields parse implausibly.
+WANT = ["2025 Yala", "2024/25 Maha", "2024 Yala", "2023/24 Maha", "2023 Yala"]
 
 
 def main():
@@ -24,7 +26,7 @@ def main():
     print(f"{len(files)} editions listed on SEPC page")
     frames = []
     for f in files:
-        label = f["label"]
+        label = re.sub(r"\s+", " ", f["label"])
         if not any(w.lower() in label.lower() for w in WANT):
             continue
         dest = ROOT / "data/raw/doa" / f"{f['drive_id']}.pdf"

@@ -23,6 +23,7 @@ try:
 except ImportError:  # older PyMuPDF
     import fitz
 
+UA = "Mozilla/5.0 (university research project)"
 BASE = "https://www.harti.gov.lk/"
 INDEX_URL = BASE + "daily-price.php"
 
@@ -76,7 +77,7 @@ def date_from_name(name: str):
 
 def scrape_index(start_date: str = "2022-01-01", end_date: str | None = None) -> pd.DataFrame:
     """Return one row per daily report PDF: file_date, href, name."""
-    resp = requests.get(INDEX_URL, timeout=90)
+    resp = requests.get(INDEX_URL, timeout=90, headers={"User-Agent": UA})
     resp.raise_for_status()
     hrefs = re.findall(r'href="([^"]*\.pdf)"', resp.text, flags=re.I)
     rows = []
@@ -117,7 +118,7 @@ def download_pdfs(idx: pd.DataFrame, pdf_dir: str, max_workers: int = 16) -> pd.
     idx = idx.copy()
     idx["path"] = idx.name.apply(lambda n: os.path.join(pdf_dir, re.sub(r"[^A-Za-z0-9._()-]", "_", n)))
     sess = requests.Session()
-    sess.headers.update({"User-Agent": "Mozilla/5.0 (university research project)"})
+    sess.headers.update({"User-Agent": UA})
     results = []
     with ThreadPoolExecutor(max_workers=max_workers) as ex:
         futs = {ex.submit(_download_one, sess, r.href, r.path): r.name for r in idx.itertuples()}
