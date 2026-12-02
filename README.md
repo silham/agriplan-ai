@@ -78,4 +78,4 @@ tests/                    parsers, leakage, profit maths, app smoke test
 
 ## Acknowledgements and citations
 HARTI, the Department of Agriculture (SEPC, HORDI) and Open-Meteo for the data; CatBoost, Optuna, scikit-learn, pandas, PyMuPDF, Streamlit and Plotly.
-The project grew from an original Colab notebook; AI coding assistance (Claude) was used for parts of the implementation.
+The project grew from an original Colab notebook.
