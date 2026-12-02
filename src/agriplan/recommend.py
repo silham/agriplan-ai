@@ -17,7 +17,6 @@ LAMBDA = {"conservative": 1.0, "balanced": 0.5, "aggressive": 0.1}
 DEFAULT_HARVEST_SPREAD_DAYS = 14   # ASSUMPTION: multi-pick crops are harvested over ~2 weeks beyond the last stated day
 DEFAULT_TRANSPORT_LKR_PER_KG = 10.0  # ASSUMPTION placeholder - farmer is asked to override
 DEFAULT_YIELD_CV = 0.25            # ASSUMPTION - see DATA_CARD (DOA yields vary between districts/seasons)
-RAIN_FED_OK_FALLBACK: set[str] = set()
 
 
 @dataclass
@@ -54,16 +53,26 @@ def load_configs(root: Path) -> dict:
     return {"profiles": prof, "zones": zones, "costs": costs}
 
 
-def cost_reference(costs: pd.DataFrame, item: str) -> dict | None:
-    """Latest-edition DOA per-acre reference for a crop (median across districts of the latest 2 editions)."""
-    c = costs[costs.harti_item == item].copy()
+def water_system(water: str) -> str:
+    """DOA surveys either irrigated or fully rain-fed systems. 'limited' water is treated conservatively as rain-fed."""
+    return "irrigated" if water == "irrigated" else "rain-fed"
+
+
+def cost_reference(costs: pd.DataFrame, item: str, system: str = "irrigated") -> dict | None:
+    """Latest-edition DOA per-acre reference for a crop and water system (median across districts of the latest 2 editions
+    that contain that system). Returns None when DOA has no table for that crop/system."""
+    c = costs[(costs.harti_item == item) & (costs.system == system)].copy()
     if c.empty:
         return None
     order = {"2023 Yala": 1, "2023/24 Maha": 2, "2024 Yala": 3, "2024/25 Maha": 4, "2025 Yala": 5}
     c["rank"] = c.season.map(order).fillna(0)
     top = sorted(c["rank"].unique(), reverse=True)[:2]
     c = c[c["rank"].isin(top)]
+    cv = DEFAULT_YIELD_CV
+    if len(c) >= 3 and c.yield_kg_per_acre.mean() > 0:
+        cv = float(np.clip(c.yield_kg_per_acre.std() / c.yield_kg_per_acre.mean(), 0.15, 0.5))
     return {
+        "system": system,
         "yield_kg_per_acre": float(c.yield_kg_per_acre.median()),
         "cost_lkr_per_acre": float(c.cost_incl_imputed_lkr_per_acre.median()),
         "cost_excl_imputed_lkr_per_acre": float(c.cost_excl_imputed_lkr_per_acre.median()),
@@ -71,21 +80,22 @@ def cost_reference(costs: pd.DataFrame, item: str) -> dict | None:
         "n_tables": int(len(c)),
         "seasons": sorted(c.season.unique()),
         "districts": sorted(c.district.unique()),
-        "source": "DOA Cost of Cultivation (" + ", ".join(sorted(c.season.unique())) + ")",
-        "yield_cv": float(np.clip((c.groupby("season").yield_kg_per_acre.std().mean() / c.yield_kg_per_acre.mean())
-                                  if len(c) > 2 and c.yield_kg_per_acre.mean() > 0 else DEFAULT_YIELD_CV, 0.15, 0.5)),
-        "rain_fed_evidence": bool((costs[costs.harti_item == item].system == "rain-fed").any()),
+        "source": f"DOA Cost of Cultivation, {system}, " + ", ".join(sorted(c.season.unique())) + " (" + ", ".join(sorted(c.district.unique())) + ")",
+        "yield_cv": cv,
     }
 
 
 def eligibility(profile: FarmerProfile, prof_row: pd.Series, zone: str, ref: dict | None) -> tuple[bool, str]:
     """Hard suitability constraints. Returns (eligible, reason-if-not)."""
+    system = water_system(profile.water)
     if ref is None:
-        return False, "No DOA cost-of-cultivation data for this crop"
+        return False, (f"DOA has no {system} cost-of-cultivation table for this crop, so we cannot cost it "
+                       f"(limited water is treated as rain-fed)" if system == "rain-fed" else "No DOA cost-of-cultivation data for this crop")
     if zone not in str(prof_row.zones_allowed).split("|"):
-        return False, f"HORDI/DOA guidance does not list the {zone} zone as suitable"
-    if profile.water == "rain-fed" and not ref["rain_fed_evidence"]:
-        return False, "DOA reports this crop only under irrigation; rain-fed cultivation is not supported by our data"
+        return False, f"Source guidance does not list the {zone} zone as suitable ({prof_row.zone_source_quote[:90]}...)"
+    ex = [d.strip().lower() for d in str(prof_row.get("excluded_districts", "") if pd.notna(prof_row.get("excluded_districts", "")) else "").split("|") if d.strip()]
+    if profile.district.lower() in ex:
+        return False, f"HORDI excludes {profile.district} (up-country wet zone) for this crop"
     return True, ""
 
 

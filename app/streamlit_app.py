@@ -54,6 +54,10 @@ except Exception as exc:  # model artifact / data missing
 card = svc.fc.card
 last_date = svc.fc.data_last_date
 districts = sorted(svc.zones.district.tolist())
+age_days = (pd.Timestamp.today().normalize() - last_date).days
+if age_days > 30:
+    st.warning(f"The price data was last updated {last_date:%d %b %Y} ({age_days} days ago). Forecasts are measured from that "
+               "date and may be out of date - treat them with extra caution.")
 
 # ------------------------------------------------------------------------------------------------ sidebar
 with st.sidebar:
@@ -64,7 +68,9 @@ with st.sidebar:
                              min_value=last_date.date(), max_value=(last_date + pd.Timedelta(days=120)).date(),
                              help="Must be on or after the latest price data. Harvest windows are limited to the "
                                   f"{svc.fc.hmin}-{svc.fc.hmax} day horizons the model was validated for.")
-    water = st.radio("Water availability", ["irrigated", "limited", "rain-fed"], horizontal=True)
+    water = st.radio("Water availability", ["irrigated", "limited", "rain-fed"], horizontal=True,
+                     help="DOA reports costs for irrigated or fully rain-fed cultivation. 'Limited' is treated "
+                          "conservatively as rain-fed, so only crops with a DOA rain-fed table are offered.")
     budget = st.number_input("Cultivation budget (Rs)", min_value=0, value=1_500_000, step=100_000)
     risk = st.selectbox("Risk preference", ["balanced", "conservative", "aggressive"],
                         help="Conservative penalises profit variability more when ranking crops.")
@@ -108,13 +114,16 @@ with tab_rec:
     for i, r in ranked.iterrows():
         with st.container(border=True):
             h1, h2 = st.columns([3, 2])
-            h1.markdown(f"### #{i + 1} {r['item']}  \n<small>sell at **{r['market']}** · duration {r['duration_days']} days</small>",
+            h1.markdown(f"### #{i + 1} {r['item']}  \n<small>priced across **{r['market']}** (best: {r['best_market']}) · duration {r['duration_days']} days</small>",
                         unsafe_allow_html=True)
             h2.markdown(f"**Harvest window:** {r['harvest_start']:%d %b} - {r['harvest_end']:%d %b %Y}")
             c = st.columns(4)
             c[0].metric("Forecast median price", f"{lkr(r['q50'])}/kg", f"{r['q50'] / r['last_price'] - 1:+.0%} vs latest",
                         help="Wholesale price expected during the harvest window.")
-            c[1].metric("P10-P90 price range", f"{r['q10']:.0f} - {r['q90']:.0f} Rs/kg")
+            cov = r["forecast"].coverage
+            c[1].metric("P10-P90 price range", f"{r['q10']:.0f} - {r['q90']:.0f} Rs/kg",
+                        help=f"Held-out test: for forecasts at this horizon the actual wholesale price fell inside such a range "
+                             f"{cov:.0%} of the time (nominal 80%)." if cov == cov else None)
             c[2].metric("Expected profit / acre", lkr(r["profit_per_acre_mean"]),
                         help="Simulated mean net profit per acre after production, transport and selling costs.")
             c[3].metric("Downside (P10 profit / acre)", lkr(r["profit_per_acre_p10"]), f"{r['prob_loss']:.0%} chance of a loss",
@@ -238,13 +247,23 @@ with tab_about:
     c3.metric("Forecast horizon trained", f"{svc.fc.hmin}-{svc.fc.hmax} days")
     c4.metric("P10-P90 holdout coverage", f"{cov.loc['ALL', 'coverage']:.0%}",
               help="Share of held-out actual prices that fell inside the (conformally calibrated) P10-P90 range.")
+    overall = cov.loc["ALL", "coverage"]
+    if 0.75 <= overall <= 0.85:
+        verdict = "so it can be read as an approximate 80% range - not a guarantee"
+    elif overall < 0.75:
+        verdict = "which is LOWER than the nominal 80%: treat the range as optimistic (too narrow)"
+    else:
+        verdict = "which is HIGHER than the nominal 80%: the range is conservative (wider than needed)"
     st.markdown(
         f"""
 **What the numbers mean.** The model forecasts the *wholesale* price (HARTI, Rs/kg) at the harvest date, then converts it to an
-estimated farm-gate price. The range shown is P10-P90 of the forecast, widened by a conformal calibration on validation data; on
-the untouched holdout period (from {card['holdout_start']}) it contained **{cov.loc['ALL', 'coverage']:.0%}** of actual prices,
-so it should be read as an approximate 80% range, not a guarantee.
-
+estimated farm-gate price. The range shown is P10-P90 of the forecast, widened by a conformal calibration fitted on a separate
+validation period. On the untouched holdout period (origins from {card['holdout_start']}) it contained **{overall:.0%}** of actual
+prices overall, {verdict}. Coverage differs by forecast horizon:""")
+    st.dataframe(cov[["coverage", "mean_width_lkr", "n"]].rename(columns={"coverage": "Share of actual prices inside P10-P90",
+                 "mean_width_lkr": "Mean range width (Rs/kg)", "n": "Test cases"}).round(2), use_container_width=True)
+    st.markdown(
+        f"""
 **Held-out accuracy** (origins from {card['holdout_start']}, scored once):""")
     show = ov[["MAE", "RMSE", "sMAPE", "skill_vs_persistence", "skill_vs_seasonal_naive", "dir_acc"]].round(3)
     st.dataframe(show, use_container_width=True)
@@ -252,7 +271,7 @@ so it should be read as an approximate 80% range, not a guarantee.
                "where it is today'. Seasonal-naive = 'same price change as last year over the same dates'.")
     st.markdown(
         f"""
-**Data & method.** HARTI daily wholesale prices (11 markets) · Open-Meteo weather (used in model: **{card['use_weather']}**) ·
+**Data & method.** HARTI daily wholesale prices ({svc.fc.prices.market.nunique()} markets, {svc.fc.prices.item.nunique()} vegetables) · Open-Meteo weather (used in model: **{card['use_weather']}**) ·
 DOA *Cost of Cultivation* tables for yields, costs and farm-gate prices · DOA HORDI pages and harvest-time leaflet for crop
 duration. One CatBoost multi-quantile model with forecast horizon as a feature, tuned with Optuna on a chronological validation
 period, compared with persistence, seasonal-naive, Ridge and Random Forest baselines.

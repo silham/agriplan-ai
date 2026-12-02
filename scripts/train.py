@@ -77,32 +77,31 @@ def main():
     cols_w = F.feature_columns(use_weather=True)
     iters_cap = 120 if a.quick else 700
 
-    # ------------------------------------------------------------ baselines (val + holdout)
+    # ------------------------------------------------------------ baselines
+    # Ridge alpha is chosen on validation using a train-only fit; for the HOLDOUT every learned model (Ridge, RF, CatBoost)
+    # is refit on the SAME rows (train+val) so the comparison is like-for-like.
     rng = np.random.default_rng(0)
+    trva = pd.concat([tr, va], ignore_index=True)
     tr_small = tr.sample(min(len(tr), 40_000 if a.quick else 250_000), random_state=0)
-    log("fitting Ridge / RandomForest baselines")
-    ridge = M.fit_ridge(tr_small, cols_nw, va=va.sample(min(len(va), 60_000), random_state=0))
-    rf = M.fit_random_forest(tr_small, cols_nw, n_estimators=30 if a.quick else 100)
-
-    def base_preds(df):
-        b = M.baseline_preds(df)
-        b["Ridge"] = M.predict_ridge(ridge, df)
-        b["RandomForest"] = M.predict_rf(rf, df)
-        return b
+    log("tuning Ridge alpha on validation")
+    ridge_val = M.fit_ridge(tr_small, cols_nw, va=va.sample(min(len(va), 60_000), random_state=0))
 
     # ------------------------------------------------------------ weather ablation (validation only)
     def quick_fit(cols):
-        p = dict(iterations=150 if a.quick else 300, learning_rate=0.1, depth=6)
-        mod = M.fit_catboost(tr_small, cols, p, va=None)
-        q = M.predict_catboost(mod, va, cols)
-        va_long = va.h >= 60
-        return M.metrics(va.y[va_long], q[va_long.values, 1], va.price_t[va_long],
-                         y_base=va.seas_ret.fillna(0)[va_long])
+        res = []
+        for seed in (0, 1):
+            p = dict(iterations=150 if a.quick else 300, learning_rate=0.1, depth=6)
+            mod = M.fit_catboost(tr_small, cols, p, va=None, seed=seed)
+            q = M.predict_catboost(mod, va, cols)
+            va_long = (va.h >= 60).values
+            res.append(M.metrics(va.y[va_long], q[va_long, 1], va.price_t[va_long], y_base=va.seas_ret.fillna(0)[va_long]))
+        return {k: float(np.mean([r[k] for r in res])) for k in res[0]}
 
-    log("weather ablation on validation (h>=60)")
+    log("weather ablation on validation (h>=60, mean of 2 seeds)")
     ab = {"no_weather": quick_fit(cols_nw), "with_weather": quick_fit(cols_w)}
     pd.DataFrame(ab).T.to_csv(REPORTS / "ablation_weather_validation.csv")
-    use_weather = ab["with_weather"]["MAE"] < ab["no_weather"]["MAE"] * 0.995   # needs >0.5% MAE gain to keep
+    # weather is used only if it improves validation MAE by >= 2% (otherwise it is within seed noise)
+    use_weather = ab["with_weather"]["MAE"] < ab["no_weather"]["MAE"] * 0.98
     cols = cols_w if use_weather else cols_nw
     log(f"weather ablation: no_weather MAE {ab['no_weather']['MAE']:.2f} vs with {ab['with_weather']['MAE']:.2f} -> use_weather={use_weather}")
 
@@ -135,18 +134,23 @@ def main():
     log("fitting model A (train only, tuned) for calibration")
     mod_a = M.fit_catboost(tr, cols, params)
     qa = M.predict_catboost(mod_a, va, cols)
-    offset = M.cqr_offset(va.y.values, qa[:, 0], qa[:, 2], coverage=0.8)
+    offsets = M.bucket_offsets(va, qa)
+    off_va = M.offsets_for(va.h.values, offsets)
     cov_raw = M.interval_report(va, qa, 0.0)
-    cov_cal = M.interval_report(va, qa, offset)
-    log(f"validation coverage raw {cov_raw.loc['ALL','coverage']:.1%} -> calibrated {cov_cal.loc['ALL','coverage']:.1%} (offset {offset:.3f} log units)")
+    cov_cal = M.interval_report(va, qa, off_va)
+    log(f"validation coverage raw {cov_raw.loc['ALL','coverage']:.1%} -> calibrated {cov_cal.loc['ALL','coverage']:.1%}; offsets {({k: round(v, 3) for k, v in offsets.items()})}")
     pd.concat({"raw": cov_raw, "calibrated": cov_cal}).to_csv(REPORTS / "interval_validation.csv")
 
     # ------------------------------------------------------------ model B: train+val -> single holdout evaluation
-    trva = pd.concat([tr, va], ignore_index=True)
     log(f"fitting model B on train+val ({len(trva):,} rows) -> holdout")
     mod_b = M.fit_catboost(trva, cols, params)
     qb = M.predict_catboost(mod_b, ho, cols)
-    base_ho = base_preds(ho)
+    log("refitting Ridge and RandomForest on the same train+val rows")
+    ridge = M.fit_ridge(trva, cols_nw, alphas=(ridge_val["alpha"],))
+    rf = M.fit_random_forest(trva, cols_nw, n_estimators=30 if a.quick else 80)
+    base_ho = M.baseline_preds(ho)
+    base_ho["Ridge"] = M.predict_ridge(ridge, ho)
+    base_ho["RandomForest"] = M.predict_rf(rf, ho)
     seas = base_ho["Seasonal-naive"]
 
     rows = []
@@ -170,10 +174,11 @@ def main():
     table_by(ho2, qb[:, 1], seas, "market").to_csv(REPORTS / "metrics_holdout_by_market.csv", index=False)
 
     hp = ho[["date", "key", "item", "market", "h", "price_t", "y", "target_date"]].copy()
-    hp["q10"], hp["q50"], hp["q90"] = qb[:, 0] - offset, qb[:, 1], qb[:, 2] + offset
+    off_ho = M.offsets_for(ho.h.values, offsets)
+    hp["q10"], hp["q50"], hp["q90"] = qb[:, 0] - off_ho, qb[:, 1], qb[:, 2] + off_ho
     hp["seas_ret"] = ho.seas_ret.values
     hp.to_parquet(REPORTS / "holdout_predictions.parquet", index=False)
-    cov_ho_raw, cov_ho_cal = M.interval_report(ho, qb, 0.0), M.interval_report(ho, qb, offset)
+    cov_ho_raw, cov_ho_cal = M.interval_report(ho, qb, 0.0), M.interval_report(ho, qb, off_ho)
     pd.concat({"raw": cov_ho_raw, "calibrated": cov_ho_cal}).to_csv(REPORTS / "interval_holdout.csv")
     log(f"HOLDOUT P10-P90 coverage raw {cov_ho_raw.loc['ALL','coverage']:.1%}, calibrated {cov_ho_cal.loc['ALL','coverage']:.1%}")
     ql = {f"pinball_{q}": M.pinball(ho.y.values, qb[:, i], q) for i, q in enumerate(M.QUANTILES)}
@@ -192,12 +197,13 @@ def main():
           "skill_vs_seasonal_naive_ci95": np.percentile(boot[:, 1], [2.5, 97.5]).round(4).tolist()}
     log(f"bootstrap CIs: {ci}")
 
-    # shuffled-target leakage sanity check (Ridge on shuffled labels must show ~0 skill)
+    # shuffled-target sanity check of the pipeline plumbing only (NOT evidence against feature leakage: that is covered by
+    # tests/test_features_leakage.py, which perturbs future prices and asserts features at earlier dates do not change)
     tr_sh = tr_small.copy()
     tr_sh["y"] = tr_sh.groupby(["key", "h"]).y.transform(lambda x: rng.permutation(x.values))
     rsh = M.fit_ridge(tr_sh, cols_nw)
     sh = M.metrics(ho.y.values, M.predict_ridge(rsh, ho), ho.price_t.values)["skill_vs_persistence"]
-    log(f"shuffled-target Ridge skill vs persistence on holdout: {sh:+.2%} (should be <= ~0)")
+    log(f"shuffled-target Ridge skill vs persistence on holdout: {sh:+.2%} (plumbing sanity check; should be <= ~0)")
 
     # ------------------------------------------------------------ deployed model C: all labelled data
     allv = pd.concat([tr, va, ho], ignore_index=True)
@@ -212,7 +218,7 @@ def main():
         "model": "CatBoost MultiQuantile (P10/P50/P90 of log return), horizon as a feature",
         "features": cols, "categorical": F.CAT_FEATS, "use_weather": bool(use_weather),
         "horizons_trained": F.HORIZONS, "horizon_min_days": min(F.HORIZONS), "horizon_max_days": max(F.HORIZONS),
-        "params": params, "cqr_offset_log": offset, "interval_nominal": "P10-P90 (nominal 80%)",
+        "params": params, "cqr_offsets_log": offsets, "val_rows_per_bucket": va.assign(b=M.h_bucket(va.h).astype(str)).b.value_counts().to_dict(), "interval_nominal": "P10-P90 (nominal 80%)",
         "holdout_start": str(s.val_end.date()), "train_end": str(s.train_end.date()),
         "data_last_date": str(prices.date.max().date()), "n_train_rows_final": int(len(allv)),
         "holdout_overall": headline.round(5).reset_index().to_dict(orient="records"),

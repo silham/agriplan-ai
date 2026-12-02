@@ -36,6 +36,7 @@ class HarvestForecast:
     horizon_max: int
     curve: pd.DataFrame      # per sample day: date, q10, q50, q90 (LKR/kg)
     model_version: str
+    coverage: float | None = None   # measured holdout coverage of the P10-P90 range for this forecast's horizon bucket(s)
     unit: str = "LKR/kg (wholesale)"
 
 
@@ -50,7 +51,8 @@ class PriceForecastService:
         self.model = CatBoostRegressor()
         self.model.load_model(str(self.root / "models/catboost_q.cbm"))
         self.cols = self.card["features"]
-        self.offset = float(self.card["cqr_offset_log"])
+        self.offsets = {k: float(v) for k, v in self.card["cqr_offsets_log"].items()}
+        self.coverage = {r["bucket"]: float(r["coverage"]) for r in self.card["holdout_interval_calibrated_coverage"]}
         self.hmin, self.hmax = int(self.card["horizon_min_days"]), int(self.card["horizon_max_days"])
         self.prices = pd.read_parquet(self.root / "data/processed/prices.parquet")
         wx = None
@@ -109,11 +111,13 @@ class PriceForecastService:
         X = pd.concat(rows, ignore_index=True)
         q = M.predict_catboost(self.model, X, self.cols)
         lp = np.log(X.price_t.values)[:, None] + q
-        lp[:, 0] -= self.offset
-        lp[:, 2] += self.offset
+        off = M.offsets_for(hs_days, self.offsets)   # per-horizon-bucket conformal widening (log units)
+        lp[:, 0] -= off
+        lp[:, 2] += off
+        cov = float(np.mean([self.coverage.get(M.bucket_of(h), self.coverage.get("ALL", np.nan)) for h in hs_days]))
         price = np.exp(lp)
         curve = pd.DataFrame({"date": days, "q10": price[:, 0], "q50": price[:, 1], "q90": price[:, 2]})
         # window aggregate: mean of per-day log-quantiles (assumes perfectly correlated errors across days -> conservative)
         agg = np.exp(lp.mean(axis=0))
         return HarvestForecast(item, market, hs, he, float(agg[0]), float(agg[1]), float(agg[2]), t,
-                               float(X.price_t.iloc[0]), min(hs_days), max(hs_days), curve, self.model_version)
+                               float(X.price_t.iloc[0]), min(hs_days), max(hs_days), curve, self.model_version, cov)

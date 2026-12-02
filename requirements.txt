@@ -1,8 +1,9 @@
-# Runtime dependencies for the Streamlit app (deployed on Streamlit Community Cloud)
-streamlit>=1.40
-pandas>=2.2
-numpy>=1.26
-pyarrow>=16
-catboost>=1.2.7
-plotly>=5.24
-requests>=2.32
+# Runtime dependencies for the Streamlit app - pinned to the versions the model was trained/tested with.
+# Tested on Python 3.13; select Python 3.13 when deploying (Streamlit Community Cloud > Advanced settings).
+streamlit==1.68.0
+pandas==3.1.2
+numpy==2.5.5
+pyarrow==26.0.1
+catboost==1.2.10
+plotly==7.2.0
+requests==2.34.2

@@ -43,7 +43,7 @@ def h_bucket(h) -> pd.Series:
 # ------------------------------------------------------------------------------------ splits
 @dataclass(frozen=True)
 class Splits:
-    train_end: pd.Timestamp = pd.Timestamp("2025-06-01")    # train origins < this; targets must also be < this
+    train_end: pd.Timestamp = pd.Timestamp("2025-01-01")    # train origins < this; targets must also be < this
     val_end: pd.Timestamp = pd.Timestamp("2025-12-01")      # val origins in [train_end, val_end); targets < val_end
     # holdout origins >= val_end, scored once
 
@@ -75,6 +75,7 @@ def _linear_design(df: pd.DataFrame, cols: list[str], dummies_like: pd.DataFrame
 
 
 def fit_ridge(tr: pd.DataFrame, cols: list[str], alphas=(1, 10, 100, 1000, 1e4), va: pd.DataFrame | None = None):
+    """Ridge on standardised features + one-hot item/market. If `va` is given, alpha is chosen on it (price-space MAE)."""
     from sklearn.linear_model import Ridge
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
@@ -99,13 +100,13 @@ def predict_ridge(bundle, df):
     return bundle["model"].predict(X)
 
 
-def fit_random_forest(tr: pd.DataFrame, cols: list[str], n_estimators=120, seed=0):
+def fit_random_forest(tr: pd.DataFrame, cols: list[str], n_estimators=120, seed=0, max_samples=0.3):
     from sklearn.ensemble import RandomForestRegressor
 
     X = _linear_design(tr, cols)
     med = X.median().fillna(0.0)
     rf = RandomForestRegressor(n_estimators=n_estimators, max_depth=14, min_samples_leaf=60,
-                               max_features=0.4, n_jobs=-1, random_state=seed)
+                               max_features=0.4, max_samples=max_samples, n_jobs=-1, random_state=seed)
     rf.fit(X.fillna(med), tr.y)
     return {"model": rf, "cols": cols, "ref": X.iloc[:0], "median": med}
 
@@ -169,3 +170,26 @@ def interval_report(df: pd.DataFrame, q: np.ndarray, offset: float = 0.0) -> pd.
                                                  n=("inside", "size"))
     g.loc["ALL"] = [inside.mean(), (price_hi - price_lo).mean(), len(out)]
     return g
+
+
+BUCKET_LABELS = ["14-45d", "60-75d", "90-105d", "120-135d", "150-180d"]
+
+
+def bucket_of(h: int) -> str:
+    return str(pd.cut([h], [0, 45, 75, 105, 135, 200], labels=BUCKET_LABELS)[0])
+
+
+def bucket_offsets(df: pd.DataFrame, q: np.ndarray, min_n: int = 1500, coverage: float = 0.8) -> dict:
+    """Per-horizon-bucket CQR offsets (log units). Buckets with fewer than `min_n` rows fall back to the pooled offset."""
+    pooled = cqr_offset(df.y.values, q[:, 0], q[:, 2], coverage)
+    b = h_bucket(df.h).astype(str).values
+    out = {"ALL": pooled}
+    for lab in BUCKET_LABELS:
+        m = b == lab
+        out[lab] = cqr_offset(df.y.values[m], q[m, 0], q[m, 2], coverage) if m.sum() >= min_n else pooled
+    return out
+
+
+def offsets_for(h, offsets: dict) -> np.ndarray:
+    labs = h_bucket(np.asarray(h)).astype(str).values
+    return np.array([offsets.get(l, offsets["ALL"]) for l in labs])

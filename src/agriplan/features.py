@@ -112,6 +112,16 @@ def build_panel(df: pd.DataFrame, wxf: pd.DataFrame | None = None) -> Panel:
     panel["orig_sin1"] = np.sin(2 * np.pi * doy / 365.25)
     panel["orig_cos1"] = np.cos(2 * np.pi * doy / 365.25)
     if wxf is not None:
+        # weather archives lag prices by a day or two: carry the last weather row forward (<=5 days) per region so the
+        # newest origin rows (the ones the app predicts from) are not missing weather
+        end = panel.date.max()
+        ext = []
+        for reg, g in wxf.groupby("region"):
+            g = g.set_index("date").sort_index()
+            g = g.reindex(pd.date_range(g.index.min(), max(end, g.index.max()), freq="D")).ffill(limit=5)
+            g["region"] = reg
+            ext.append(g.rename_axis("date").reset_index())
+        wxf = pd.concat(ext, ignore_index=True)
         panel["region"] = panel.market.map(MARKET_REGION)
         panel = panel.merge(wxf, on=["date", "region"], how="left")
         panel = panel.drop(columns="region")

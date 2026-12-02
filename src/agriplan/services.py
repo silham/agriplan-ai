@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import dataclasses
+
 import numpy as np
 import pandas as pd
 
@@ -72,7 +74,7 @@ class RecommendationService:
         cands, excluded = [], []
         for _, pr in self.profiles.iterrows():
             item = pr["item"]
-            ref = R.cost_reference(self.costs, item)
+            ref = R.cost_reference(self.costs, item, R.water_system(profile.water))
             ok, why = R.eligibility(profile, pr, zone, ref)
             if not ok:
                 excluded.append({"item": item, "reason": why})
@@ -89,33 +91,38 @@ class RecommendationService:
                 excluded.append({"item": item, "reason": f"Budget too small: needs about Rs {cost:,.0f} per acre"})
                 continue
             hs, he = R.harvest_window(planting, pr)
-            best = None
+            fcs, last_err = [], "No forecast available for any market"
             for mk in self.fc.markets_for(item):
                 if profile.preferred_markets and mk not in profile.preferred_markets:
                     continue
                 try:
-                    f = self.fc.predict_harvest_price(item, mk, hs, he)
+                    fcs.append(self.fc.predict_harvest_price(item, mk, hs, he))
                 except ForecastUnavailable as e:
                     last_err = str(e)
-                    continue
-                if best is None or f.q50 > best.q50:
-                    best = f
-            if best is None:
-                excluded.append({"item": item, "reason": locals().get("last_err", "No forecast available for any market")})
+            if not fcs:
+                excluded.append({"item": item, "reason": last_err})
                 continue
+            # Price used for profit = MEDIAN across the considered markets (the farm-gate ratio is calibrated against an
+            # all-market average, so taking the single best market would be optimistic). The best-priced market is informational.
+            best = max(fcs, key=lambda f: f.q50)
+            agg = {k: float(np.median([getattr(f, k) for f in fcs])) for k in ("q10", "q50", "q90", "last_price")}
+            best = dataclasses.replace(best, q10=agg["q10"], q50=agg["q50"], q90=agg["q90"], last_price=agg["last_price"])
+            top_market = max(fcs, key=lambda f: f.q50)
+            n_mk = len(fcs)
             sim = P.simulate_profit_per_acre(best.q10, best.q50, best.q90, y_exp, cost,
                                              transport_lkr_per_kg=profile.transport_lkr_per_kg, farmgate_ratio=ratio,
                                              yield_cv=ref["yield_cv"])
             pb = P.estimate_profit(acres, y_exp, best.q50, cost, profile.transport_lkr_per_kg, 0.0, ratio)
             chg = best.q50 / best.last_price - 1
             reasons = [
-                f"Forecast harvest-window wholesale median Rs {best.q50:,.0f}/kg at {best.market} "
+                f"Forecast harvest-window wholesale median Rs {best.q50:,.0f}/kg across {n_mk} market(s); best-priced market {top_market.market} (Rs {top_market.q50:,.0f}/kg) "
                 f"({chg:+.0%} vs latest Rs {best.last_price:,.0f}/kg).",
                 f"Expected {y_exp:,.0f} kg/acre at about Rs {cost:,.0f}/acre cost ({ref['source']}).",
                 f"Chance of a loss in simulation: {sim['prob_loss']:.0%}; worst-10% average Rs {sim['cvar10']:,.0f}/acre.",
             ]
             cands.append({
-                "item": item, "market": best.market, "zone": zone,
+                "item": item, "market": (f"{n_mk} markets (median)" if n_mk > 1 else best.market), "best_market": top_market.market,
+                "best_market_q50": top_market.q50, "zone": zone,
                 "plant": planting.date(), "harvest_start": hs.date(), "harvest_end": he.date(),
                 "duration_days": f"{int(pr.days_min)}-{int(pr.days_max)} ({pr.duration_anchor})",
                 "last_price": best.last_price, "q10": best.q10, "q50": best.q50, "q90": best.q90,
