@@ -108,7 +108,7 @@ def build_panel(df: pd.DataFrame, wxf: pd.DataFrame | None = None) -> Panel:
     panel["market"] = panel.key.map(mkt_of)
     panel = panel[panel.obs_t & (panel.staleness <= FFILL_LIMIT)].copy()
     panel = panel.merge(nat.reset_index().rename(columns={"index": "date"}), on="date", how="left")
-    doy = panel.date.dt.dayofyear.values
+    doy = panel.date.dt.day_of_year.values
     panel["orig_sin1"] = np.sin(2 * np.pi * doy / 365.25)
     panel["orig_cos1"] = np.cos(2 * np.pi * doy / 365.25)
     if wxf is not None:
@@ -133,7 +133,7 @@ def stack_horizons(pn: Panel, horizons=HORIZONS, origin_step: int = 3, with_labe
     """Cross the origin panel with horizons. Rows: (date, key, h) with target features and (optionally) label y."""
     base = pn.panel
     if origin_step > 1:
-        base = base[(base.date.dt.dayofyear % origin_step) == 0]
+        base = base[(base.date.dt.day_of_year % origin_step) == 0]
     lp, obs = pn.logp, pn.obs
     ix_k = lp.columns.get_indexer(base.key)
     out = []
@@ -141,7 +141,7 @@ def stack_horizons(pn: Panel, horizons=HORIZONS, origin_step: int = 3, with_labe
         r = base.copy()
         r["h"] = h
         r["target_date"] = r.date + pd.Timedelta(days=h)
-        tdoy = r.target_date.dt.dayofyear.values
+        tdoy = r.target_date.dt.day_of_year.values
         for k in (1, 2):
             r[f"tgt_sin{k}"] = np.sin(2 * np.pi * k * tdoy / 365.25)
             r[f"tgt_cos{k}"] = np.cos(2 * np.pi * k * tdoy / 365.25)
