@@ -19,7 +19,7 @@ import pandas as pd
 from .weather import MARKET_REGION, WX_COLS
 
 FFILL_LIMIT = 3
-HORIZONS = [14, 30, 45, 60, 75, 90, 105, 120, 135, 150]
+HORIZONS = [14, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180]
 
 PRICE_FEATS = [f"ret_{k}" for k in (1, 2, 3, 5, 7, 14, 21)] + [f"dev_{k}" for k in (7, 30, 90)] + [
     "zscore_30", "rollstd_14", "rollstd_60", "hl_spread", "hl_spread_7", "staleness",

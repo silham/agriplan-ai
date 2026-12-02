@@ -37,7 +37,7 @@ def metrics(y_true, y_pred, price_t, y_base=None) -> dict:
 
 
 def h_bucket(h) -> pd.Series:
-    return pd.cut(pd.Series(h), [0, 45, 75, 105, 200], labels=["14-45d", "60-75d", "90-105d", "120-150d"])
+    return pd.cut(pd.Series(h), [0, 45, 75, 105, 135, 200], labels=["14-45d", "60-75d", "90-105d", "120-135d", "150-180d"])
 
 
 # ------------------------------------------------------------------------------------ splits
