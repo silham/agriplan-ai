@@ -1,0 +1,6 @@
+# Full environment for data building, training and tests: pip install -r requirements-train.txt
+-r requirements.txt
+scikit-learn>=1.5
+pymupdf>=1.24
+optuna>=3.6
+pytest>=8
