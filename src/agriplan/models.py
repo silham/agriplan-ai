@@ -127,7 +127,7 @@ def fit_catboost(tr: pd.DataFrame, cols: list[str], params: dict | None = None, 
     p = {**DEFAULT_PARAMS, **(params or {})}
     alpha = ",".join(str(q) for q in QUANTILES)
     model = CatBoostRegressor(loss_function=f"MultiQuantile:alpha={alpha}", random_seed=seed, verbose=verbose,
-                              border_count=96, thread_count=-1, **p)
+                              border_count=96, thread_count=-1, allow_writing_files=False, **p)
     cat = [c for c in CAT_FEATS if c in cols]
     ptr = Pool(tr[cols], tr.y, cat_features=cat)
     if va is not None:
