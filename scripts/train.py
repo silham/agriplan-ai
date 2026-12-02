@@ -169,6 +169,10 @@ def main():
     table_by(ho2, qb[:, 1], seas, "item").to_csv(REPORTS / "metrics_holdout_by_crop.csv", index=False)
     table_by(ho2, qb[:, 1], seas, "market").to_csv(REPORTS / "metrics_holdout_by_market.csv", index=False)
 
+    hp = ho[["date", "key", "item", "market", "h", "price_t", "y", "target_date"]].copy()
+    hp["q10"], hp["q50"], hp["q90"] = qb[:, 0] - offset, qb[:, 1], qb[:, 2] + offset
+    hp["seas_ret"] = ho.seas_ret.values
+    hp.to_parquet(REPORTS / "holdout_predictions.parquet", index=False)
     cov_ho_raw, cov_ho_cal = M.interval_report(ho, qb, 0.0), M.interval_report(ho, qb, offset)
     pd.concat({"raw": cov_ho_raw, "calibrated": cov_ho_cal}).to_csv(REPORTS / "interval_holdout.csv")
     log(f"HOLDOUT P10-P90 coverage raw {cov_ho_raw.loc['ALL','coverage']:.1%}, calibrated {cov_ho_cal.loc['ALL','coverage']:.1%}")
