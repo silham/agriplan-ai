@@ -109,11 +109,11 @@ def _download_one(sess, href, dest):
             if r.status_code == 404:
                 return "404"
         except Exception:
-            time.sleep(1.5 * (attempt + 1))
+            time.sleep(5 * (attempt + 1))
     return "fail"
 
 
-def download_pdfs(idx: pd.DataFrame, pdf_dir: str, max_workers: int = 16) -> pd.DataFrame:
+def download_pdfs(idx: pd.DataFrame, pdf_dir: str, max_workers: int = 4) -> pd.DataFrame:
     os.makedirs(pdf_dir, exist_ok=True)
     idx = idx.copy()
     idx["path"] = idx.name.apply(lambda n: os.path.join(pdf_dir, re.sub(r"[^A-Za-z0-9._()-]", "_", n)))
@@ -226,6 +226,25 @@ def _doc_date(doc_text, fallback):
     return pd.Series(cands).mode().iloc[0], True
 
 
+def resolve_date(file_date, content_date):
+    """Choose the observation date for a daily report.
+
+    Audit of the archive showed ~20% of files carry a STALE date in their own header (e.g. every file from
+    Nov-2022..Feb-2023 says 04/11/2022) and a few filenames have a wrong year. Rule:
+      * content date 0..3 days before the filename date  -> trust content (reports are often dated the previous day)
+      * content date ~1 year after filename (year typo)    -> trust content
+      * otherwise (stale/absent header)                    -> use filename date
+    A residual error of <=1 day is immaterial for 14-180 day forecasts."""
+    if content_date is None or pd.isna(content_date):
+        return file_date, "file"
+    diff = (content_date - file_date).days
+    if -3 <= diff <= 0:
+        return content_date, "content"
+    if 300 <= diff <= 400:
+        return content_date, "content_year_fix"
+    return file_date, "file_stale_header"
+
+
 def parse_pdf(args):
     """Parse one daily report. Returns (records, meta)."""
     path, file_date = args
@@ -240,9 +259,9 @@ def parse_pdf(args):
     try:
         npages = min(5, len(doc))
         doc_text = "\n".join(doc[i].get_text() for i in range(npages))
-        rep_date, found = _doc_date(doc_text, file_date)
-        meta["content_date"] = rep_date
-        meta["date_src"] = "content" if found else "file"
+        content_date, found = _doc_date(doc_text, file_date)
+        meta["content_date"] = content_date if found else None
+        rep_date, meta["date_src"] = resolve_date(file_date, content_date if found else None)
         for pno in range(npages):
             page = doc[pno]
             low = page.get_text().lower()
@@ -287,7 +306,7 @@ def parse_pdf(args):
                     if not vals or mkts[i] is None:
                         continue
                     vals = sorted(vals)[:2]
-                    out.append({"date": rep_date, "item_raw": name, "market": mkts[i],
+                    out.append({"date": rep_date, "file": os.path.basename(path), "item_raw": name, "market": mkts[i],
                                 "price_min": vals[0], "price_max": vals[-1],
                                 "section": section, "src_fmt": fmt})
             if out:
@@ -317,6 +336,21 @@ def parse_all(idx: pd.DataFrame, workers: int = 8):
             records.extend(recs)
             metas.append(m)
     return pd.DataFrame(records), pd.DataFrame(metas)
+
+
+def drop_stale_copies(raw: pd.DataFrame) -> tuple[pd.DataFrame, int]:
+    """Drop whole files whose price table is identical to that of the previous file (same-values stale re-uploads)."""
+    sig = (raw.sort_values(["file", "item_raw", "market"])
+              .groupby("file").apply(lambda g: hash(tuple(zip(g.item_raw, g.market, g.price_min, g.price_max))),
+                                     include_groups=False))
+    order = raw.groupby("file").date.min().sort_values()
+    prev, drop = None, set()
+    for f in order.index:
+        if prev is not None and sig[f] == sig[prev]:
+            drop.add(f)
+        else:
+            prev = f
+    return raw[~raw.file.isin(drop)].reset_index(drop=True), len(drop)
 
 
 # --------------------------------------------------------------------------- canonicalisation

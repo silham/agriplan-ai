@@ -18,7 +18,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--start", default="2022-01-01")
     ap.add_argument("--pdf-dir", default=str(ROOT / "data/raw/harti_pdf"))
-    ap.add_argument("--workers", type=int, default=16)
+    ap.add_argument("--workers", type=int, default=4)  # keep low: HARTI throttles/blocks bursts of parallel requests
     a = ap.parse_args()
     t0 = time.time()
 
@@ -31,6 +31,10 @@ def main():
     ok = (meta.status == "ok").sum()
     print(f"parsed OK: {ok}/{len(meta)} ({ok/len(meta):.1%})  rows={len(raw):,}  [{time.time()-t0:.0f}s]", flush=True)
     print(meta.status.value_counts().to_string(), flush=True)
+
+    raw, n_dup = harti.drop_stale_copies(raw)
+    print(f"dropped {n_dup} files that are verbatim copies of the previous day's table; rows={len(raw):,}", flush=True)
+    print(meta.date_src.value_counts().to_string(), flush=True)
 
     out = ROOT / "data/processed"
     out.mkdir(parents=True, exist_ok=True)
