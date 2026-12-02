@@ -19,12 +19,23 @@ def main():
     ap.add_argument("--start", default="2022-01-01")
     ap.add_argument("--pdf-dir", default=str(ROOT / "data/raw/harti_pdf"))
     ap.add_argument("--workers", type=int, default=4)  # keep low: HARTI throttles/blocks bursts of parallel requests
+    ap.add_argument("--min-obs", type=int, default=200, help="min observations per (item, market) series")
+    ap.add_argument("--offline", action="store_true", help="use PDFs already cached in --pdf-dir; no network")
     a = ap.parse_args()
     t0 = time.time()
 
-    idx = harti.scrape_index(a.start)
-    print(f"index: {len(idx)} PDFs {idx.file_date.min().date()} -> {idx.file_date.max().date()}", flush=True)
-    idx = harti.download_pdfs(idx, a.pdf_dir, a.workers)
+    if a.offline:
+        import glob
+        import os
+
+        import pandas as pd
+        files = sorted(glob.glob(os.path.join(a.pdf_dir, "*.pdf")))
+        idx = pd.DataFrame({"path": files, "file_date": [harti.date_from_name(os.path.basename(f)) for f in files]})
+        idx = idx.dropna(subset=["file_date"])
+    else:
+        idx = harti.scrape_index(a.start)
+        print(f"index: {len(idx)} PDFs {idx.file_date.min().date()} -> {idx.file_date.max().date()}", flush=True)
+        idx = harti.download_pdfs(idx, a.pdf_dir, a.workers)
     print(f"usable PDFs: {len(idx)}  [{time.time()-t0:.0f}s]", flush=True)
 
     raw, meta = harti.parse_all(idx)
@@ -40,7 +51,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     meta.assign(path=meta.path.str.split("/").str[-1]).to_csv(out / "parse_log.csv", index=False)
     raw.to_parquet(ROOT / "data/raw/prices_raw.parquet", index=False)
-    df = harti.tidy(raw)
+    df = harti.tidy(raw, min_obs=a.min_obs)
     df.to_parquet(out / "prices.parquet", index=False)
     print(f"tidy rows={len(df):,} dates={df.date.nunique()} items={df.item.nunique()} "
           f"markets={df.market.nunique()} series={df.key.nunique()}  "

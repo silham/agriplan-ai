@@ -80,7 +80,7 @@ def fit_ridge(tr: pd.DataFrame, cols: list[str], alphas=(1, 10, 100, 1000, 1e4),
     from sklearn.preprocessing import StandardScaler
 
     Xtr = _linear_design(tr, cols)
-    med = Xtr.median()
+    med = Xtr.median().fillna(0.0)
     Xtr = Xtr.fillna(med)
     best, best_a = None, alphas[0]
     if va is not None:
@@ -103,7 +103,7 @@ def fit_random_forest(tr: pd.DataFrame, cols: list[str], n_estimators=120, seed=
     from sklearn.ensemble import RandomForestRegressor
 
     X = _linear_design(tr, cols)
-    med = X.median()
+    med = X.median().fillna(0.0)
     rf = RandomForestRegressor(n_estimators=n_estimators, max_depth=14, min_samples_leaf=60,
                                max_features=0.4, n_jobs=-1, random_state=seed)
     rf.fit(X.fillna(med), tr.y)
