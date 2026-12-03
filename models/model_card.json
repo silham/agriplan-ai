@@ -1,0 +1,214 @@
+{
+  "model": "CatBoost MultiQuantile (P10/P50/P90 of log return), horizon as a feature",
+  "features": [
+    "ret_1",
+    "ret_2",
+    "ret_3",
+    "ret_5",
+    "ret_7",
+    "ret_14",
+    "ret_21",
+    "dev_7",
+    "dev_30",
+    "dev_90",
+    "zscore_30",
+    "rollstd_14",
+    "rollstd_60",
+    "hl_spread",
+    "hl_spread_7",
+    "staleness",
+    "mkt_spread",
+    "mkt_spread_d14",
+    "hub_dambulla_7",
+    "hub_peliyagoda_7",
+    "nat_ret_7",
+    "nat_ret_30",
+    "dev_365",
+    "h",
+    "tgt_sin1",
+    "tgt_cos1",
+    "tgt_sin2",
+    "tgt_cos2",
+    "orig_sin1",
+    "orig_cos1",
+    "seas_ret",
+    "item",
+    "market"
+  ],
+  "categorical": [
+    "item",
+    "market"
+  ],
+  "use_weather": false,
+  "horizons_trained": [
+    14,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180
+  ],
+  "horizon_min_days": 14,
+  "horizon_max_days": 180,
+  "params": {
+    "depth": 7,
+    "learning_rate": 0.051902630176951646,
+    "l2_leaf_reg": 6.4248703846447945,
+    "iterations": 100
+  },
+  "cqr_offsets_log": {
+    "ALL": 0.13729926432640172,
+    "14-45d": 0.08861908185641411,
+    "60-75d": 0.15885360680865424,
+    "90-105d": 0.18869926366652426,
+    "120-135d": 0.16438371841766827,
+    "150-180d": 0.15123213444747796
+  },
+  "val_rows_per_bucket": {
+    "14-45d": 37282,
+    "60-75d": 20119,
+    "150-180d": 19251,
+    "90-105d": 17748,
+    "120-135d": 15320
+  },
+  "interval_nominal": "P10-P90 (nominal 80%)",
+  "holdout_start": "2025-12-01",
+  "train_end": "2025-01-01",
+  "data_last_date": "2026-12-02",
+  "n_train_rows_final": 647362,
+  "holdout_overall": [
+    {
+      "model": "Persistence",
+      "MAE": 112.34422,
+      "RMSE": 185.6827,
+      "sMAPE": 41.54716,
+      "skill_vs_persistence": 0.0,
+      "n": 133183,
+      "dir_acc": 0.0,
+      "skill_vs_seasonal_naive": 0.17444
+    },
+    {
+      "model": "Seasonal-naive",
+      "MAE": 136.08269,
+      "RMSE": 241.04892,
+      "sMAPE": 51.68086,
+      "skill_vs_persistence": -0.2113,
+      "n": 133183,
+      "dir_acc": 0.52012,
+      "skill_vs_seasonal_naive": 0.0
+    },
+    {
+      "model": "Ridge",
+      "MAE": 88.3523,
+      "RMSE": 146.74236,
+      "sMAPE": 34.43748,
+      "skill_vs_persistence": 0.21356,
+      "n": 133183,
+      "dir_acc": 0.70729,
+      "skill_vs_seasonal_naive": 0.35075
+    },
+    {
+      "model": "RandomForest",
+      "MAE": 85.32653,
+      "RMSE": 138.88076,
+      "sMAPE": 33.57377,
+      "skill_vs_persistence": 0.24049,
+      "n": 133183,
+      "dir_acc": 0.71045,
+      "skill_vs_seasonal_naive": 0.37298
+    },
+    {
+      "model": "CatBoost (P50)",
+      "MAE": 88.97278,
+      "RMSE": 148.01573,
+      "sMAPE": 35.05993,
+      "skill_vs_persistence": 0.20803,
+      "n": 133183,
+      "dir_acc": 0.68604,
+      "skill_vs_seasonal_naive": 0.34619
+    }
+  ],
+  "holdout_interval_calibrated_coverage": [
+    {
+      "bucket": "14-45d",
+      "coverage": 0.8177,
+      "mean_width_lkr": 247.217,
+      "n": 42611
+    },
+    {
+      "bucket": "60-75d",
+      "coverage": 0.8314,
+      "mean_width_lkr": 310.9821,
+      "n": 24793
+    },
+    {
+      "bucket": "90-105d",
+      "coverage": 0.8517,
+      "mean_width_lkr": 314.859,
+      "n": 22037
+    },
+    {
+      "bucket": "120-135d",
+      "coverage": 0.8332,
+      "mean_width_lkr": 301.813,
+      "n": 18982
+    },
+    {
+      "bucket": "150-180d",
+      "coverage": 0.81,
+      "mean_width_lkr": 289.4169,
+      "n": 24760
+    },
+    {
+      "bucket": "ALL",
+      "coverage": 0.8267,
+      "mean_width_lkr": 285.9064,
+      "n": 133183
+    }
+  ],
+  "holdout_pinball": {
+    "pinball_0.1": 0.08197287311633529,
+    "pinball_0.5": 0.1829107893754058,
+    "pinball_0.9": 0.09374595828965214
+  },
+  "bootstrap": {
+    "skill_vs_persistence_ci95": [
+      0.1584,
+      0.2588
+    ],
+    "skill_vs_seasonal_naive_ci95": [
+      0.2998,
+      0.3825
+    ]
+  },
+  "shuffle_test_ridge_skill": 0.02403124475673879,
+  "weather_ablation_val": {
+    "no_weather": {
+      "MAE": 93.30526381799018,
+      "RMSE": 173.80303376692927,
+      "sMAPE": 40.16361690134107,
+      "skill_vs_persistence": 0.2578707791907612,
+      "n": 72438.0,
+      "dir_acc": 0.7168991538989252,
+      "skill_vs_seasonal_naive": 0.514624290257997
+    },
+    "with_weather": {
+      "MAE": 93.75699524696614,
+      "RMSE": 174.24745275290923,
+      "sMAPE": 40.37922225132272,
+      "skill_vs_persistence": 0.2542778083369954,
+      "n": 72438.0,
+      "dir_acc": 0.7147910473359249,
+      "skill_vs_seasonal_naive": 0.5122743750015579
+    }
+  },
+  "git_commit": "71074d4",
+  "trained_at": "2026-12-03T17:16:58",
+  "note": "Metrics are from model B (train+val) scored once on the holdout; the deployed model C is refit on all data with the same hyper-parameters."
+}
