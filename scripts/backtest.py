@@ -49,6 +49,8 @@ def main():
         crops[p["item"]] = dict(h=hstar, y=ref["yield_kg_per_acre"], c=ref["cost_lkr_per_acre"], ratio=ratio)
     print("crops:", {k: (v["h"], round(v["ratio"], 2)) for k, v in crops.items()})
 
+    series_to_crop = {s: c for c in crops for s in R.series_for(c)}
+    hp = hp.assign(item=hp["item"].astype(str).map(series_to_crop)).dropna(subset=["item"])
     nat = (hp.groupby(["date", "item", "h"])
              .agg(price_t=("price_t", "median"), q10=("q10", "median"), q50=("q50", "median"), q90=("q90", "median"),
                   y=("y", "median"), n=("y", "size")).reset_index())

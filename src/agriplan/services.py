@@ -34,7 +34,7 @@ def compute_farmgate_ratios(prices: pd.DataFrame, costs: pd.DataFrame) -> pd.Dat
         w = season_window(r.season)
         if w is None:
             continue
-        sub = prices[(prices.date >= w[0]) & (prices.date <= w[1]) & (prices.item == r.harti_item)]
+        sub = prices[(prices.date >= w[0]) & (prices.date <= w[1]) & prices.item.isin(R.series_for(r.harti_item))]
         if len(sub) < 30:
             continue
         rows.append({"item": r.harti_item, "season": r.season, "district": r.district,
@@ -92,13 +92,14 @@ class RecommendationService:
                 continue
             hs, he = R.harvest_window(planting, pr)
             fcs, last_err = [], "No forecast available for any market"
-            for mk in self.fc.markets_for(item):
-                if profile.preferred_markets and mk not in profile.preferred_markets:
-                    continue
-                try:
-                    fcs.append(self.fc.predict_harvest_price(item, mk, hs, he))
-                except ForecastUnavailable as e:
-                    last_err = str(e)
+            for series in R.series_for(item):
+                for mk in self.fc.markets_for(series):
+                    if profile.preferred_markets and mk not in profile.preferred_markets:
+                        continue
+                    try:
+                        fcs.append(self.fc.predict_harvest_price(series, mk, hs, he))
+                    except ForecastUnavailable as e:
+                        last_err = str(e)
             if not fcs:
                 excluded.append({"item": item, "reason": last_err})
                 continue
@@ -108,7 +109,7 @@ class RecommendationService:
             agg = {k: float(np.median([getattr(f, k) for f in fcs])) for k in ("q10", "q50", "q90", "last_price")}
             best = dataclasses.replace(best, q10=agg["q10"], q50=agg["q50"], q90=agg["q90"], last_price=agg["last_price"])
             top_market = max(fcs, key=lambda f: f.q50)
-            n_mk = len(fcs)
+            n_mk = len({f.market for f in fcs})
             sim = P.simulate_profit_per_acre(best.q10, best.q50, best.q90, y_exp, cost,
                                              transport_lkr_per_kg=profile.transport_lkr_per_kg, farmgate_ratio=ratio,
                                              yield_cv=ref["yield_cv"])

@@ -203,7 +203,7 @@ def main():
     tr_sh["y"] = tr_sh.groupby(["key", "h"]).y.transform(lambda x: rng.permutation(x.values))
     rsh = M.fit_ridge(tr_sh, cols_nw)
     sh = M.metrics(ho.y.values, M.predict_ridge(rsh, ho), ho.price_t.values)["skill_vs_persistence"]
-    log(f"shuffled-target Ridge skill vs persistence on holdout: {sh:+.2%} (plumbing sanity check; should be <= ~0)")
+    log(f"shuffled-target Ridge skill vs persistence on holdout: {sh:+.2%} (plumbing sanity check; labels are shuffled within series x horizon, so per-group mean drift can leave a small positive value)")
 
     # ------------------------------------------------------------ deployed model C: all labelled data
     allv = pd.concat([tr, va, ho], ignore_index=True)

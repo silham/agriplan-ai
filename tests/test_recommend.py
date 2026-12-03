@@ -26,7 +26,7 @@ class StubForecaster:
         return ["Dambulla", "Kandy"]
 
     def predict_harvest_price(self, item, market, hs, he):
-        if item in self.unavailable:
+        if any(item in R.series_for(c) for c in self.unavailable):
             raise ForecastUnavailable("stub: no forecast")
         base = 100.0 + (10 if market == "Kandy" else 0)
         t = self.data_last_date
@@ -115,3 +115,10 @@ def test_farmer_inputs_change_ranking(prices):
 def test_planting_before_data_rejected(prices):
     with pytest.raises(ValueError):
         service(prices).recommend(profile(prices, planting_date=prices.date.max() - pd.Timedelta(days=5)))
+
+
+def test_every_profiled_crop_has_a_price_series(prices):
+    """A crop with no matching HARTI series would silently never be recommended."""
+    names = set(prices["item"])
+    for crop in R.load_configs(ROOT)["profiles"]["item"]:
+        assert set(R.series_for(crop)) <= names, crop

@@ -145,7 +145,7 @@ with tab_rec:
 # ------------------------------------------------------------------------------------------------ forecasts
 with tab_fc:
     st.subheader("Price history and harvest-window forecast")
-    options = ranked["item"].tolist() or svc.fc.items()
+    options = ranked["item"].tolist() or svc.profiles["item"].tolist()
     crop = st.selectbox("Crop", options, key="fc_crop")
     prow = svc.profiles[svc.profiles["item"] == crop]
     if prow.empty:
@@ -153,17 +153,22 @@ with tab_fc:
     else:
         hs, he = R.harvest_window(pd.Timestamp(planting), prow.iloc[0])
         fcs = []
-        for mk in svc.fc.markets_for(crop):
-            try:
-                fcs.append(svc.fc.predict_harvest_price(crop, mk, hs, he))
-            except ForecastUnavailable as e:
-                st.caption(f"{mk}: {e}")
+        series_names = R.series_for(crop)
+        for series in series_names:
+            for mk in svc.fc.markets_for(series):
+                try:
+                    fcs.append(svc.fc.predict_harvest_price(series, mk, hs, he))
+                except ForecastUnavailable as e:
+                    st.caption(f"{series}, {mk}: {e}")
         if not fcs:
             st.warning("No forecast is available for this crop and planting date (see reasons above).")
         else:
-            mk = st.selectbox("Market", [f.market for f in fcs], key="fc_mkt")
-            f = next(x for x in fcs if x.market == mk)
-            hist = svc.fc.history(crop, mk)
+            def label(x):
+                return x.market if len(series_names) == 1 else f"{x.market} - {x.item}"
+
+            choice = st.selectbox("Market", [label(x) for x in fcs], key="fc_mkt")
+            f = next(x for x in fcs if label(x) == choice)
+            hist = svc.fc.history(f.item, f.market)
             fig = go.Figure()
             fig.add_trace(go.Scatter(x=hist.date, y=hist.price_max, line=dict(width=0), showlegend=False, hoverinfo="skip"))
             fig.add_trace(go.Scatter(x=hist.date, y=hist.price_min, fill="tonexty", fillcolor="rgba(96,125,139,.20)",
@@ -179,11 +184,11 @@ with tab_fc:
             st.plotly_chart(fig, width="stretch")
             st.caption(f"Latest observed: {f.last_obs_date:%d %b %Y} at {lkr(f.last_price)}/kg. Forecast horizon "
                        f"{f.horizon_min}-{f.horizon_max} days after the last observation.")
-            comp = pd.DataFrame([{"Market": x.market, "P10 (Rs/kg)": x.q10, "Median (Rs/kg)": x.q50, "P90 (Rs/kg)": x.q90,
+            comp = pd.DataFrame([{"Market": label(x), "P10 (Rs/kg)": x.q10, "Median (Rs/kg)": x.q50, "P90 (Rs/kg)": x.q90,
                                   "Latest (Rs/kg)": x.last_price} for x in fcs]).sort_values("Median (Rs/kg)", ascending=False)
             st.markdown("**Market comparison for the harvest window**")
             st.dataframe(comp.round(1), hide_index=True, width="stretch")
-            season = svc.fc.prices[(svc.fc.prices.item == crop)].copy()
+            season = svc.fc.prices[svc.fc.prices.item.isin(series_names)].copy()
             season["month"] = season.date.dt.month
             ms = season.groupby("month").price_avg.mean().reindex(range(1, 13))
             rel = (ms / ms.mean() - 1) * 100

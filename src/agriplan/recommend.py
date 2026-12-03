@@ -19,6 +19,20 @@ DEFAULT_TRANSPORT_LKR_PER_KG = 10.0  # ASSUMPTION placeholder - farmer is asked 
 DEFAULT_YIELD_CV = 0.25            # ASSUMPTION - see DATA_CARD (DOA yields vary between districts/seasons)
 
 
+# HARTI reports some crops only by growing origin. A crop is priced from its LOCAL series; imported produce is left out
+# because it is not what a Sri Lankan grower sells.
+PRICE_SERIES = {
+    "Cabbage": ("Cabbage (Kandy)", "Cabbage (N'Eliya)"),
+    "Potato": ("Potato (Welimada)", "Potato (Nuwaraeliya)"),
+    "Big Onion": ("Big Onion (Local)",),
+}
+
+
+def series_for(crop: str) -> tuple[str, ...]:
+    """HARTI price series names that represent a crop."""
+    return PRICE_SERIES.get(crop, (crop,))
+
+
 @dataclass
 class FarmerProfile:
     district: str
