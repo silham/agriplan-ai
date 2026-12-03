@@ -32,3 +32,14 @@ def test_canonicalisation_keeps_distinct_series():
 def test_market_prefix_match_handles_clipped_header():
     assert harti._match_market("Thambuththegam") == "Thambuththegama"
     assert harti._match_market("Cabbage (Kandy)") is None
+
+
+def test_date_collision_moves_later_report_to_filename_date():
+    from agriplan.harti import split_date_collisions
+    d = pd.Timestamp
+    raw = pd.DataFrame({"file": ["a.pdf", "b.pdf", "c.pdf"], "date": [d("2022-02-11")] * 3,
+                        "price_min": [10, 11, 12]})
+    fd = {"a.pdf": d("2022-02-11"), "b.pdf": d("2022-02-12"), "c.pdf": d("2022-02-14")}
+    out, n = split_date_collisions(raw, fd)
+    assert n == 2
+    assert list(out.date) == [d("2022-02-11"), d("2022-02-12"), d("2022-02-14")]

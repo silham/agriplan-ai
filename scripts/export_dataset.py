@@ -76,7 +76,7 @@ government sources. Code to rebuild everything: https://github.com/silham/agripl
 | `parse_log.csv` | {n_files:,} | One row per source PDF: parse status, format, date resolution |
 
 ## Sources
-- **HARTI** (Hector Kobbekaduwa Agrarian Research and Training Institute) - Daily Food Commodities Bulletin PDFs, https://www.harti.gov.lk/daily-price.php. Wholesale prices in 11 main markets. Retrieved {pd.Timestamp.today():%Y-%m-%d}.
+- **HARTI** (Hector Kobbekaduwa Agrarian Research and Training Institute) - Daily Food Commodities Bulletin PDFs, https://www.harti.gov.lk/daily-price.php. Wholesale prices; {prices.market.nunique()} markets retained here. Retrieved {pd.Timestamp.today():%Y-%m-%d}.
 - **Department of Agriculture, Sri Lanka** - Cost of Cultivation of Agricultural Crops (SEPC), https://doa.gov.lk/sepc-downloads_en/ ; HORDI crop pages https://doa.gov.lk/hordi-crops/ and the DOA/Ministry of Agriculture leaflet "Vegetable harvesting time" (2019).
 - **Open-Meteo** historical weather archive (CC BY 4.0), https://open-meteo.com/ .
 
@@ -108,7 +108,7 @@ Editions: {', '.join(sorted(costs.season.unique()))}. Older editions were exclud
 ## Cleaning and transformations
 1. PDF tables are parsed with PyMuPDF using column x-coordinate bands built from the market header row (two PDF layouts supported).
 2. Names are canonicalised with explicit rules; genuinely distinct series are not merged.
-3. **Date handling.** The date printed inside a PDF is used when it is 0-3 days before the filename date; ~1-year-off filename typos use the printed date; otherwise (a stale header - e.g. every file from Nov 2022 to Feb 2023 reads 04/11/2022) the filename date is used. Resolution counts: {dsrc}. A residual <=1 day error is immaterial for the 14-180 day forecasts built on this data. Files whose price table is identical to the previous file are dropped as stale re-uploads.
+3. **Date handling.** The date printed inside a PDF is used when it is 0-3 days before the filename date; ~1-year-off filename typos use the printed date; otherwise (a stale header - e.g. every file from Nov 2022 to Feb 2023 reads 04/11/2022) the filename date is used. Resolution counts: {dsrc}. A residual <=1 day error is immaterial for the 14-180 day forecasts built on this data. Two reports may not share a date: when a next-day report still carries the previous day's date in its header, it is moved to its filename date. Files whose price table is identical to the previous file are dropped as stale re-uploads.
 4. Meegoda and Veyangoda are surveyed the previous night (PDF footnote), so their dates are shifted by -1 day.
 5. Rows with price <= Rs 5 or >= Rs 5,000, or min > max, are removed; duplicates on (date, item, market) are averaged.
 6. Restricted to a 25-vegetable core basket and to series with >= 200 observations.

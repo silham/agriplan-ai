@@ -338,6 +338,31 @@ def parse_all(idx: pd.DataFrame, workers: int = 8):
     return pd.DataFrame(records), pd.DataFrame(metas)
 
 
+def split_date_collisions(raw: pd.DataFrame, file_dates: dict) -> tuple[pd.DataFrame, int]:
+    """Two different reports must not share one observation date.
+
+    A next-day report often still carries the previous day's date in its header, so `resolve_date` pulls it back onto a
+    day that already has its own report. The file with the earliest filename date keeps the shared date; any later file
+    falls back to its own filename date. `file_dates` maps file name -> filename date."""
+    used = raw.groupby("file").date.first().to_dict()
+    moved = set()
+    while True:
+        taken, changed = {}, False
+        for f in sorted(used, key=lambda f: (file_dates[f], f)):
+            d = used[f]
+            if d in taken and file_dates[f] != d:
+                used[f] = file_dates[f]
+                moved.add(f)
+                changed = True
+            else:
+                taken[d] = f
+        if not changed:
+            break
+    out = raw.copy()
+    out["date"] = pd.to_datetime(out.file.map(used))
+    return out, len(moved)
+
+
 def drop_stale_copies(raw: pd.DataFrame) -> tuple[pd.DataFrame, int]:
     """Drop whole files whose price table is identical to that of the previous file (same-values stale re-uploads)."""
     sig = (raw.sort_values(["file", "item_raw", "market"])

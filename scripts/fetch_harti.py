@@ -11,6 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+import pandas as pd  # noqa: E402
+
 from agriplan import harti  # noqa: E402
 
 
@@ -28,7 +30,6 @@ def main():
         import glob
         import os
 
-        import pandas as pd
         files = sorted(glob.glob(os.path.join(a.pdf_dir, "*.pdf")))
         idx = pd.DataFrame({"path": files, "file_date": [harti.date_from_name(os.path.basename(f)) for f in files]})
         idx = idx.dropna(subset=["file_date"])
@@ -43,6 +44,9 @@ def main():
     print(f"parsed OK: {ok}/{len(meta)} ({ok/len(meta):.1%})  rows={len(raw):,}  [{time.time()-t0:.0f}s]", flush=True)
     print(meta.status.value_counts().to_string(), flush=True)
 
+    raw, n_moved = harti.split_date_collisions(
+        raw, dict(zip(meta.path.str.split("/").str[-1], pd.to_datetime(meta.file_date))))
+    print(f"moved {n_moved} reports to their filename date (header date already used by another report)", flush=True)
     raw, n_dup = harti.drop_stale_copies(raw)
     print(f"dropped {n_dup} files that are verbatim copies of the previous day's table; rows={len(raw):,}", flush=True)
     print(meta.date_src.value_counts().to_string(), flush=True)
