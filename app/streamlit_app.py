@@ -81,7 +81,7 @@ with st.sidebar:
     with st.expander("Optional: use your own yield / cost"):
         crops = svc.profiles["item"].tolist()
         base = pd.DataFrame({"crop": crops, "yield_kg_per_acre": [None] * len(crops), "cost_lkr_per_acre": [None] * len(crops)})
-        edited = st.data_editor(base, hide_index=True, disabled=["crop"], use_container_width=True,
+        edited = st.data_editor(base, hide_index=True, disabled=["crop"], width="stretch",
                                 column_config={"yield_kg_per_acre": st.column_config.NumberColumn(min_value=0),
                                                "cost_lkr_per_acre": st.column_config.NumberColumn(min_value=0)})
     st.caption("Wholesale prices are not farm-gate prices. Actual receipts vary with transport, commission, quality and bargaining.")
@@ -140,7 +140,7 @@ with tab_rec:
                             "the range matters more than the median.")
     if not excluded.empty:
         with st.expander(f"Crops not recommended ({len(excluded)}) and why"):
-            st.dataframe(excluded.rename(columns={"item": "Crop", "reason": "Reason"}), hide_index=True, use_container_width=True)
+            st.dataframe(excluded.rename(columns={"item": "Crop", "reason": "Reason"}), hide_index=True, width="stretch")
 
 # ------------------------------------------------------------------------------------------------ forecasts
 with tab_fc:
@@ -176,13 +176,13 @@ with tab_fc:
             fig.add_trace(go.Scatter(x=cv.date, y=cv.q50, mode="lines+markers", line=dict(color=GREEN), name="Forecast median (P50)"))
             fig.update_layout(height=420, margin=dict(l=10, r=10, t=30, b=10), yaxis_title="Wholesale price (Rs/kg)",
                               legend=dict(orientation="h", y=1.1), hovermode="x unified")
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
             st.caption(f"Latest observed: {f.last_obs_date:%d %b %Y} at {lkr(f.last_price)}/kg. Forecast horizon "
                        f"{f.horizon_min}-{f.horizon_max} days after the last observation.")
             comp = pd.DataFrame([{"Market": x.market, "P10 (Rs/kg)": x.q10, "Median (Rs/kg)": x.q50, "P90 (Rs/kg)": x.q90,
                                   "Latest (Rs/kg)": x.last_price} for x in fcs]).sort_values("Median (Rs/kg)", ascending=False)
             st.markdown("**Market comparison for the harvest window**")
-            st.dataframe(comp.round(1), hide_index=True, use_container_width=True)
+            st.dataframe(comp.round(1), hide_index=True, width="stretch")
             season = svc.fc.prices[(svc.fc.prices.item == crop)].copy()
             season["month"] = season.date.dt.month
             ms = season.groupby("month").price_avg.mean().reindex(range(1, 13))
@@ -191,7 +191,7 @@ with tab_fc:
                                    marker_color=[RED if v > 0 else GREEN for v in rel.fillna(0)]))
             bar.update_layout(height=260, margin=dict(l=10, r=10, t=30, b=10), yaxis_title="% vs annual mean",
                               title="Seasonal context: average price by month (all markets, 2022 onward; levels include inflation)")
-            st.plotly_chart(bar, use_container_width=True)
+            st.plotly_chart(bar, width="stretch")
 
 # ------------------------------------------------------------------------------------------------ profitability
 with tab_profit:
@@ -218,7 +218,7 @@ with tab_profit:
                          "Revenue (Rs)": pb.revenue_lkr, "Production cost (Rs)": pb.production_cost_lkr,
                          "Transport/selling (Rs)": pb.transport_cost_lkr + pb.other_selling_cost_lkr,
                          "Net profit (Rs)": pb.net_profit_lkr, "Net profit per acre (Rs/acre)": pb.net_profit_per_acre_lkr})
-        st.dataframe(pd.DataFrame(rows).round(0), hide_index=True, use_container_width=True)
+        st.dataframe(pd.DataFrame(rows).round(0), hide_index=True, width="stretch")
         sim = P.simulate_profit_per_acre(r["q10"], r["q50"], r["q90"], yld, cost, trans, 0.0, ratio, mkt_frac)
         m = st.columns(4)
         m[0].metric("Expected profit / acre", lkr(sim["mean"]))
@@ -234,7 +234,7 @@ with tab_profit:
             {"Input": "Transport + selling", "Value": f"{transport:.0f} Rs/kg", "Source": "Placeholder assumption - farmer to edit", "Type": "🟠 estimated/assumption"},
         ])
         st.markdown("**Where each input comes from** (values above were the defaults; edits are yours)")
-        st.dataframe(src, hide_index=True, use_container_width=True)
+        st.dataframe(src, hide_index=True, width="stretch")
 
 # ------------------------------------------------------------------------------------------------ about
 with tab_about:
@@ -261,12 +261,12 @@ estimated farm-gate price. The range shown is P10-P90 of the forecast, widened b
 validation period. On the untouched holdout period (origins from {card['holdout_start']}) it contained **{overall:.0%}** of actual
 prices overall, {verdict}. Coverage differs by forecast horizon:""")
     st.dataframe(cov[["coverage", "mean_width_lkr", "n"]].rename(columns={"coverage": "Share of actual prices inside P10-P90",
-                 "mean_width_lkr": "Mean range width (Rs/kg)", "n": "Test cases"}).round(2), use_container_width=True)
+                 "mean_width_lkr": "Mean range width (Rs/kg)", "n": "Test cases"}).round(2), width="stretch")
     st.markdown(
         f"""
 **Held-out accuracy** (origins from {card['holdout_start']}, scored once):""")
     show = ov[["MAE", "RMSE", "sMAPE", "skill_vs_persistence", "skill_vs_seasonal_naive", "dir_acc"]].round(3)
-    st.dataframe(show, use_container_width=True)
+    st.dataframe(show, width="stretch")
     st.caption("Skill = 1 − MAE_model / MAE_baseline; positive means the model beats the baseline. Persistence = 'price stays "
                "where it is today'. Seasonal-naive = 'same price change as last year over the same dates'.")
     st.markdown(
