@@ -5,7 +5,6 @@ Outputs: dataset/{prices.csv, prices.parquet, cultivation_costs.csv, crop_profil
                   parse_log.csv, README.md}  and DATA_CARD.md (same text as dataset/README.md).
 Every number in the card is computed here; nothing is typed by hand.
 """
-import json
 import shutil
 import sys
 from pathlib import Path
@@ -51,15 +50,26 @@ def main():
     card_path = ROOT / "models/model_card.json"
     model_note = ""
     if card_path.exists():
-        c = json.loads(card_path.read_text())
-        model_note = f"\nA CatBoost model trained on this data is described in the GitHub repository (model card: `models/model_card.json`, trained {c['trained_at'][:10]}).\n"
+        model_note = f"\nA CatBoost model trained on this data is described in the GitHub repository (model card: `models/model_card.json`).\n"
 
     text = f"""---
 license: other
 language: [en]
 pretty_name: AgriPlan AI - Sri Lankan vegetable wholesale prices, costs and crop profiles
 tags: [agriculture, sri-lanka, time-series, prices, tabular]
-size_categories: [10K<n<1M]
+size_categories: [100K<n<1M]
+configs:
+  - config_name: prices
+    data_files: prices.parquet
+    default: true
+  - config_name: cultivation_costs
+    data_files: cultivation_costs.csv
+  - config_name: crop_profiles
+    data_files: crop_profiles.csv
+  - config_name: weather_features
+    data_files: weather_features.parquet
+  - config_name: parse_log
+    data_files: parse_log.csv
 ---
 # AgriPlan AI dataset - Sri Lankan vegetable wholesale prices (HARTI) with DOA costs and crop profiles
 

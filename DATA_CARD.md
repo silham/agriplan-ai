@@ -3,14 +3,26 @@ license: other
 language: [en]
 pretty_name: AgriPlan AI - Sri Lankan vegetable wholesale prices, costs and crop profiles
 tags: [agriculture, sri-lanka, time-series, prices, tabular]
-size_categories: [10K<n<1M]
+size_categories: [100K<n<1M]
+configs:
+  - config_name: prices
+    data_files: prices.parquet
+    default: true
+  - config_name: cultivation_costs
+    data_files: cultivation_costs.csv
+  - config_name: crop_profiles
+    data_files: crop_profiles.csv
+  - config_name: weather_features
+    data_files: weather_features.parquet
+  - config_name: parse_log
+    data_files: parse_log.csv
 ---
 # AgriPlan AI dataset - Sri Lankan vegetable wholesale prices (HARTI) with DOA costs and crop profiles
 
 Processed, derived tables built by the **AgriPlan AI** project (CM3720 Machine Learning assessment) from public Sri Lankan
 government sources. Code to rebuild everything: https://github.com/silham/agriplan-ai
 
-A CatBoost model trained on this data is described in the GitHub repository (model card: `models/model_card.json`, trained 2026-12-03).
+A CatBoost model trained on this data is described in the GitHub repository (model card: `models/model_card.json`).
 
 ## Files
 | File | Rows | Description |
