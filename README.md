@@ -9,7 +9,7 @@ CM3720 Machine Learning continuous assessment - *Building and deploying an ML ap
 
 | | |
 |---|---|
-| 🚀 **Live app** | APP_URL_TODO |
+| 🚀 **Live app** | https://agriplan.streamlit.app/ |
 | 📦 **Dataset** | DATASET_URL_TODO (also in [`dataset/`](dataset/) in this repo) · [data card](DATA_CARD.md) |
 | 💻 **Repository** | https://github.com/silham/agriplan-ai |
 

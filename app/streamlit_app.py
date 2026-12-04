@@ -114,20 +114,20 @@ with tab_rec:
     for i, r in ranked.iterrows():
         with st.container(border=True):
             h1, h2 = st.columns([3, 2])
-            h1.markdown(f"### #{i + 1} {r['item']}  \n<small>priced across **{r['market']}** (best: {r['best_market']}) · duration {r['duration_days']} days</small>",
+            h1.markdown(f"### #{i + 1} {r['item']}  \n<small>priced across **{r['market']}** (best: {r['best_market']}) · duration {r['duration_days']}</small>",
                         unsafe_allow_html=True)
             h2.markdown(f"**Harvest window:** {r['harvest_start']:%d %b} - {r['harvest_end']:%d %b %Y}")
-            c = st.columns(4)
+            c = st.columns([1, 1.15, 1.15, 1.1])
             c[0].metric("Forecast median price", f"{lkr(r['q50'])}/kg", f"{r['q50'] / r['last_price'] - 1:+.0%} vs latest",
                         help="Wholesale price expected during the harvest window.")
             cov = r["forecast"].coverage
-            c[1].metric("P10-P90 price range", f"{r['q10']:.0f} - {r['q90']:.0f} Rs/kg",
+            c[1].metric("P10-P90 range (Rs/kg)", f"{r['q10']:,.0f}-{r['q90']:,.0f}",
                         help=f"Held-out test: for forecasts at this horizon the actual wholesale price fell inside such a range "
                              f"{cov:.0%} of the time (nominal 80%)." if cov == cov else None)
             c[2].metric("Expected profit / acre", lkr(r["profit_per_acre_mean"]),
                         help="Simulated mean net profit per acre after production, transport and selling costs.")
             c[3].metric("Downside (P10 profit / acre)", lkr(r["profit_per_acre_p10"]), f"{r['prob_loss']:.0%} chance of a loss",
-                        delta_color="off")
+                        delta_color="off", delta_arrow="off")
             st.caption(f"With {r['planted_acres']:.1f} acres: investment ≈ {lkr(r['investment'])}, expected profit ≈ {lkr(r['total_profit_mean'])}.")
             with st.expander("Why this crop? data sources and caveats"):
                 for line in r["reasons"]:

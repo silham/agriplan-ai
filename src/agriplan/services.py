@@ -125,7 +125,8 @@ class RecommendationService:
                 "item": item, "market": (f"{n_mk} markets (median)" if n_mk > 1 else best.market), "best_market": top_market.market,
                 "best_market_q50": top_market.q50, "zone": zone,
                 "plant": planting.date(), "harvest_start": hs.date(), "harvest_end": he.date(),
-                "duration_days": f"{int(pr.days_min)}-{int(pr.days_max)} ({pr.duration_anchor})",
+                "duration_days": (f"{int(pr.days_min)}" if pr.days_min == pr.days_max else f"{int(pr.days_min)}-{int(pr.days_max)}")
+                                 + f" days {pr.duration_anchor}",
                 "last_price": best.last_price, "q10": best.q10, "q50": best.q50, "q90": best.q90,
                 "horizon": f"{best.horizon_min}-{best.horizon_max} d",
                 "yield_kg_per_acre": y_exp, "yield_source": "farmer-entered" if ov.get("yield") is not None else ref["source"],
