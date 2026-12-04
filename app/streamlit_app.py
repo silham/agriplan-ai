@@ -123,6 +123,16 @@ except ValueError as exc:
 
 tab_rec, tab_fc, tab_profit, tab_about = st.tabs(["Crop recommendations", "Price forecasts", "Profitability", "About & transparency"])
 
+def break_gaps(hist: pd.DataFrame, max_days: int = 14) -> pd.DataFrame:
+    """Insert an empty row inside long gaps so the chart does not draw a line across months with no observations."""
+    hist = hist.sort_values("date")
+    gaps = hist.date.diff().dt.days > max_days
+    if not gaps.any():
+        return hist
+    blanks = pd.DataFrame({"date": hist.date[gaps] - pd.Timedelta(days=1)})
+    return pd.concat([hist, blanks]).sort_values("date")
+
+
 def show_reliability(crop):
     """Measured track record for one crop, so a wide-looking or narrow-looking range is not taken at face value."""
     rel = svc.reliability.get(crop)
@@ -208,15 +218,15 @@ with tab_fc:
 
             choice = st.selectbox("Market", [label(x) for x in fcs], key="fc_mkt")
             f = next(x for x in fcs if label(x) == choice)
-            hist = svc.fc.history(f.item, f.market)
+            hist = break_gaps(svc.fc.history(f.item, f.market))
             fig = go.Figure()
             fig.add_trace(go.Scatter(x=hist.date, y=hist.price_max, line=dict(width=0), showlegend=False, hoverinfo="skip"))
             fig.add_trace(go.Scatter(x=hist.date, y=hist.price_min, fill="tonexty", fillcolor="rgba(96,125,139,.20)",
                                      line=dict(width=0), name="Observed min-max range", hoverinfo="skip"))
             fig.add_trace(go.Scatter(x=hist.date, y=hist.price_avg, line=dict(color=GREY), name="Observed (wholesale mid)"))
             cv = f.curve
-            fig.add_trace(go.Scatter(x=cv.date, y=cv.q90, line=dict(width=0), showlegend=False, hoverinfo="skip"))
-            fig.add_trace(go.Scatter(x=cv.date, y=cv.q10, fill="tonexty", fillcolor="rgba(46,125,50,.25)", line=dict(width=0),
+            fig.add_trace(go.Scatter(x=cv.date, y=cv.q90, mode="lines", line=dict(width=0), showlegend=False, hoverinfo="skip"))
+            fig.add_trace(go.Scatter(x=cv.date, y=cv.q10, mode="lines", fill="tonexty", fillcolor="rgba(46,125,50,.25)", line=dict(width=0),
                                      name="Forecast P10-P90"))
             fig.add_trace(go.Scatter(x=cv.date, y=cv.q50, mode="lines+markers", line=dict(color=GREEN), name="Forecast median (P50)"))
             fig.update_layout(height=420, margin=dict(l=10, r=10, t=30, b=10), yaxis_title="Wholesale price (Rs/kg)",
