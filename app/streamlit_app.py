@@ -314,13 +314,13 @@ with tab_about:
         f"""
 **What the numbers mean.** The model forecasts the *wholesale* price (HARTI, Rs/kg) at the harvest date, then converts it to an
 estimated farm-gate price. The range shown is P10-P90 of the forecast, widened by a conformal calibration fitted on a separate
-validation period. On the untouched holdout period (origins from {card['holdout_start']}) it contained **{overall:.0%}** of actual
+validation period. On the held-out period (origins from {card['holdout_start']}) it contained **{overall:.0%}** of actual
 prices overall, {verdict}. Coverage differs by forecast horizon:""")
     st.dataframe(cov[["coverage", "mean_width_lkr", "n"]].rename(columns={"coverage": "Share of actual prices inside P10-P90",
                  "mean_width_lkr": "Mean range width (Rs/kg)", "n": "Test cases"}).round(2), width="stretch")
     st.markdown(
         f"""
-**Held-out accuracy** (origins from {card['holdout_start']}, scored once):""")
+**Held-out accuracy** (origins from {card['holdout_start']}; this period was not used for training choices or tuning):""")
     show = ov[["MAE", "RMSE", "sMAPE", "skill_vs_persistence", "skill_vs_seasonal_naive", "dir_acc"]].round(3)
     show.loc["Persistence", "dir_acc"] = float("nan")   # persistence predicts no change, so it has no direction
     st.dataframe(show, width="stretch")
