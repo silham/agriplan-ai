@@ -57,18 +57,18 @@
   "horizon_min_days": 14,
   "horizon_max_days": 180,
   "params": {
-    "depth": 7,
-    "learning_rate": 0.051902630176951646,
-    "l2_leaf_reg": 6.4248703846447945,
-    "iterations": 100
+    "depth": 8,
+    "learning_rate": 0.012651303434550192,
+    "l2_leaf_reg": 2.605635642133274,
+    "iterations": 220
   },
   "cqr_offsets_log": {
-    "ALL": 0.13729926432640172,
-    "14-45d": 0.08861908185641411,
-    "60-75d": 0.15885360680865424,
-    "90-105d": 0.18869926366652426,
-    "120-135d": 0.16438371841766827,
-    "150-180d": 0.15123213444747796
+    "ALL": 0.1107707934781745,
+    "14-45d": 0.045025540484307354,
+    "60-75d": 0.13066293428513814,
+    "90-105d": 0.16416898555367723,
+    "120-135d": 0.1540537593072869,
+    "150-180d": 0.14639393607620876
   },
   "val_rows_per_bucket": {
     "14-45d": 37282,
@@ -115,100 +115,100 @@
     },
     {
       "model": "RandomForest",
-      "MAE": 85.32653,
-      "RMSE": 138.88076,
-      "sMAPE": 33.57377,
-      "skill_vs_persistence": 0.24049,
+      "MAE": 84.88209,
+      "RMSE": 138.17225,
+      "sMAPE": 33.42284,
+      "skill_vs_persistence": 0.24445,
       "n": 133183,
-      "dir_acc": 0.71045,
-      "skill_vs_seasonal_naive": 0.37298
+      "dir_acc": 0.7117,
+      "skill_vs_seasonal_naive": 0.37625
     },
     {
       "model": "CatBoost (P50)",
-      "MAE": 88.97278,
-      "RMSE": 148.01573,
-      "sMAPE": 35.05993,
-      "skill_vs_persistence": 0.20803,
+      "MAE": 88.30762,
+      "RMSE": 146.67359,
+      "sMAPE": 34.60132,
+      "skill_vs_persistence": 0.21395,
       "n": 133183,
-      "dir_acc": 0.68604,
-      "skill_vs_seasonal_naive": 0.34619
+      "dir_acc": 0.69551,
+      "skill_vs_seasonal_naive": 0.35107
     }
   ],
   "holdout_interval_calibrated_coverage": [
     {
       "bucket": "14-45d",
-      "coverage": 0.8177,
-      "mean_width_lkr": 247.217,
+      "coverage": 0.8127,
+      "mean_width_lkr": 240.0985,
       "n": 42611
     },
     {
       "bucket": "60-75d",
-      "coverage": 0.8314,
-      "mean_width_lkr": 310.9821,
+      "coverage": 0.8247,
+      "mean_width_lkr": 306.7872,
       "n": 24793
     },
     {
       "bucket": "90-105d",
-      "coverage": 0.8517,
-      "mean_width_lkr": 314.859,
+      "coverage": 0.861,
+      "mean_width_lkr": 318.5848,
       "n": 22037
     },
     {
       "bucket": "120-135d",
-      "coverage": 0.8332,
-      "mean_width_lkr": 301.813,
+      "coverage": 0.8572,
+      "mean_width_lkr": 311.6649,
       "n": 18982
     },
     {
       "bucket": "150-180d",
-      "coverage": 0.81,
-      "mean_width_lkr": 289.4169,
+      "coverage": 0.8377,
+      "mean_width_lkr": 301.3773,
       "n": 24760
     },
     {
       "bucket": "ALL",
-      "coverage": 0.8267,
-      "mean_width_lkr": 285.9064,
+      "coverage": 0.8339,
+      "mean_width_lkr": 287.0921,
       "n": 133183
     }
   ],
   "holdout_pinball": {
-    "pinball_0.1": 0.08197287311633529,
-    "pinball_0.5": 0.1829107893754058,
-    "pinball_0.9": 0.09374595828965214
+    "pinball_0.1": 0.08324322603393336,
+    "pinball_0.5": 0.1802801947333887,
+    "pinball_0.9": 0.0853989513265965
   },
   "bootstrap": {
     "skill_vs_persistence_ci95": [
-      0.1584,
-      0.2588
+      0.1687,
+      0.2551
     ],
     "skill_vs_seasonal_naive_ci95": [
-      0.2998,
-      0.3825
+      0.3102,
+      0.3831
     ]
   },
-  "shuffle_test_ridge_skill": 0.02403124475673879,
+  "shuffle_test_ridge_skill": -0.004193182089342828,
   "weather_ablation_val": {
     "no_weather": {
-      "MAE": 93.30526381799018,
-      "RMSE": 173.80303376692927,
-      "sMAPE": 40.16361690134107,
-      "skill_vs_persistence": 0.2578707791907612,
+      "MAE": 91.89479360750751,
+      "RMSE": 170.07990342257602,
+      "sMAPE": 39.05306247904828,
+      "skill_vs_persistence": 0.26908934409747476,
       "n": 72438.0,
-      "dir_acc": 0.7168991538989252,
-      "skill_vs_seasonal_naive": 0.514624290257997
+      "dir_acc": 0.7285616281728791,
+      "skill_vs_seasonal_naive": 0.52196158240497
     },
     "with_weather": {
-      "MAE": 93.75699524696614,
-      "RMSE": 174.24745275290923,
-      "sMAPE": 40.37922225132272,
-      "skill_vs_persistence": 0.2542778083369954,
+      "MAE": 93.23307144734645,
+      "RMSE": 169.1412219539371,
+      "sMAPE": 39.65083178411902,
+      "skill_vs_persistence": 0.2584449811766076,
       "n": 72438.0,
-      "dir_acc": 0.7147910473359249,
-      "skill_vs_seasonal_naive": 0.5122743750015579
+      "dir_acc": 0.7239023553624515,
+      "skill_vs_seasonal_naive": 0.5149998363065835
     }
   },
-  "git_commit": "71074d4",
-  "trained_at": "2026-12-03T17:16:58",
+  "git_commit": "fd7c76b",
+  "trained_at": "2026-12-04T07:53:43",
   "note": "Metrics are from model B (train+val) scored once on the holdout; the deployed model C is refit on all data with the same hyper-parameters."
 }
