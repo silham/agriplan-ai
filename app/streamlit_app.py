@@ -1,4 +1,5 @@
 """AgriPlan AI - harvest-time price forecasts and crop recommendations for Sri Lankan vegetable farmers."""
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -11,6 +12,24 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+
+def _release_fingerprint() -> str:
+    """Changes whenever the package code, model or crop configuration changes."""
+    h = hashlib.sha1()
+    for path in [*sorted((ROOT / "src/agriplan").glob("*.py")), ROOT / "models/model_card.json", ROOT / "configs/crop_profiles.csv"]:
+        if path.exists():
+            h.update(path.read_bytes())
+    return h.hexdigest()
+
+
+# A redeploy (e.g. Streamlit Community Cloud after a git push) can rerun this script while the previously imported package
+# and cached model stay in memory. Drop stale modules so new app code never runs against old code or an old model.
+RELEASE = _release_fingerprint()
+if getattr(sys, "_agriplan_release", None) != RELEASE:
+    for name in [m for m in sys.modules if m == "agriplan" or m.startswith("agriplan.")]:
+        del sys.modules[name]
+    sys._agriplan_release = RELEASE
+
 from agriplan import profit as P  # noqa: E402
 from agriplan import recommend as R  # noqa: E402
 from agriplan.forecast import ForecastUnavailable  # noqa: E402
@@ -21,7 +40,8 @@ GREEN, RED, GREY = "#2e7d32", "#c62828", "#607d8b"
 
 
 @st.cache_resource(show_spinner="Loading model and price history...")
-def load_service():
+def load_service(release: str):
+    """`release` is the cache key: a new model or new code builds a new service."""
     from agriplan.services import RecommendationService
     return RecommendationService(ROOT)
 
@@ -45,7 +65,7 @@ st.caption("What should I plant now, given the price I am likely to get when it 
            "Decision support for Sri Lankan vegetable farmers - not a guarantee of price or profit.")
 
 try:
-    svc = load_service()
+    svc = load_service(RELEASE)
 except Exception as exc:  # model artifact / data missing
     st.error("The forecasting model or data could not be loaded, so no recommendations can be shown.")
     st.exception(exc)
