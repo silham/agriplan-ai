@@ -123,14 +123,10 @@ except ValueError as exc:
 
 tab_rec, tab_fc, tab_profit, tab_about = st.tabs(["Crop recommendations", "Price forecasts", "Profitability", "About & transparency"])
 
-def break_gaps(hist: pd.DataFrame, max_days: int = 14) -> pd.DataFrame:
-    """Insert an empty row inside long gaps so the chart does not draw a line across months with no observations."""
+def segments(hist: pd.DataFrame, max_days: int = 14) -> list[pd.DataFrame]:
+    """Split a price history at long gaps, so the chart never joins or shades across months with no observations."""
     hist = hist.sort_values("date")
-    gaps = hist.date.diff().dt.days > max_days
-    if not gaps.any():
-        return hist
-    blanks = pd.DataFrame({"date": hist.date[gaps] - pd.Timedelta(days=1)})
-    return pd.concat([hist, blanks]).sort_values("date")
+    return [g for _, g in hist.groupby((hist.date.diff().dt.days > max_days).cumsum())]
 
 
 def show_reliability(crop):
@@ -218,12 +214,16 @@ with tab_fc:
 
             choice = st.selectbox("Market", [label(x) for x in fcs], key="fc_mkt")
             f = next(x for x in fcs if label(x) == choice)
-            hist = break_gaps(svc.fc.history(f.item, f.market))
             fig = go.Figure()
-            fig.add_trace(go.Scatter(x=hist.date, y=hist.price_max, line=dict(width=0), showlegend=False, hoverinfo="skip"))
-            fig.add_trace(go.Scatter(x=hist.date, y=hist.price_min, fill="tonexty", fillcolor="rgba(96,125,139,.20)",
-                                     line=dict(width=0), name="Observed min-max range", hoverinfo="skip"))
-            fig.add_trace(go.Scatter(x=hist.date, y=hist.price_avg, line=dict(color=GREY), name="Observed (wholesale mid)"))
+            for i, hist in enumerate(segments(svc.fc.history(f.item, f.market))):
+                first = i == 0
+                fig.add_trace(go.Scatter(x=hist.date, y=hist.price_max, mode="lines", line=dict(width=0), showlegend=False,
+                                         hoverinfo="skip"))
+                fig.add_trace(go.Scatter(x=hist.date, y=hist.price_min, mode="lines", fill="tonexty",
+                                         fillcolor="rgba(96,125,139,.20)", line=dict(width=0), name="Observed min-max range",
+                                         legendgroup="range", showlegend=first, hoverinfo="skip"))
+                fig.add_trace(go.Scatter(x=hist.date, y=hist.price_avg, mode="lines", line=dict(color=GREY),
+                                         name="Observed (wholesale mid)", legendgroup="mid", showlegend=first))
             cv = f.curve
             fig.add_trace(go.Scatter(x=cv.date, y=cv.q90, mode="lines", line=dict(width=0), showlegend=False, hoverinfo="skip"))
             fig.add_trace(go.Scatter(x=cv.date, y=cv.q10, mode="lines", fill="tonexty", fillcolor="rgba(46,125,50,.25)", line=dict(width=0),
