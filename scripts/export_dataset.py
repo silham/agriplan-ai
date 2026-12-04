@@ -129,7 +129,7 @@ Editions: {', '.join(sorted(costs.season.unique()))}. Older editions were exclud
 - Observation days are irregular (holidays, missing bulletins); some markets drop out for long stretches and missingness is not random.
 - Prices are nominal Sri Lankan rupees; 2022-23 inflation means levels are not comparable across years without adjustment.
 - ~{dsrc.get('file_stale_header', 0)} source files had a stale header date, so some dates may be off by a day.
-- Cost tables are single-district survey means; crop durations in `crop_profiles.csv` marked "user to confirm" were transcribed from a scanned Sinhala leaflet.
+- Cost tables are single-district survey means; leaflet-derived crop durations in `crop_profiles.csv` were machine-transcribed from a scanned Sinhala leaflet and are not independently verified.
 
 ## Licence and attribution
 HARTI and DOA publish these documents publicly but do **not** state an open-data licence for redistribution of derived tables. This dataset contains only

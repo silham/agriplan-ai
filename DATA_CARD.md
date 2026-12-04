@@ -125,7 +125,7 @@ Editions: 2023 Yala, 2023/24 Maha, 2024 Yala, 2024/25 Maha, 2025 Yala. Older edi
 - Observation days are irregular (holidays, missing bulletins); some markets drop out for long stretches and missingness is not random.
 - Prices are nominal Sri Lankan rupees; 2022-23 inflation means levels are not comparable across years without adjustment.
 - ~446 source files had a stale header date, so some dates may be off by a day.
-- Cost tables are single-district survey means; crop durations in `crop_profiles.csv` marked "user to confirm" were transcribed from a scanned Sinhala leaflet.
+- Cost tables are single-district survey means; leaflet-derived crop durations in `crop_profiles.csv` were machine-transcribed from a scanned Sinhala leaflet and are not independently verified.
 
 ## Licence and attribution
 HARTI and DOA publish these documents publicly but do **not** state an open-data licence for redistribution of derived tables. This dataset contains only

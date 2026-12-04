@@ -103,6 +103,25 @@ except ValueError as exc:
 
 tab_rec, tab_fc, tab_profit, tab_about = st.tabs(["Crop recommendations", "Price forecasts", "Profitability", "About & transparency"])
 
+def show_reliability(crop):
+    """Measured track record for one crop, so a wide-looking or narrow-looking range is not taken at face value."""
+    rel = svc.reliability.get(crop)
+    if not rel:
+        st.caption("No held-out track record is available for this crop.")
+        return
+    text = (f"Track record on the held-out year: the actual {crop} price fell inside the P10-P90 range "
+            f"**{rel['coverage']:.0%}** of the time (target 80%).")
+    problems = []
+    if rel["coverage"] < 0.70:
+        problems.append("The range has been **too narrow** for this crop: treat it, and the chance of a loss, as optimistic.")
+    if rel["skill_vs_persistence"] < 0:
+        problems.append("The median forecast was **less accurate than assuming today's price** stays unchanged.")
+    if problems:
+        st.warning(" ".join([text, *problems]))
+    else:
+        st.caption(text)
+
+
 # ------------------------------------------------------------------------------------------------ recommendations
 with tab_rec:
     st.subheader(f"Ranked options for {district} - planting {planting:%d %b %Y}")
@@ -129,6 +148,7 @@ with tab_rec:
             c[3].metric("Downside (P10 profit / acre)", lkr(r["profit_per_acre_p10"]), f"{r['prob_loss']:.0%} chance of a loss",
                         delta_color="off", delta_arrow="off")
             st.caption(f"With {r['planted_acres']:.1f} acres: investment ≈ {lkr(r['investment'])}, expected profit ≈ {lkr(r['total_profit_mean'])}.")
+            show_reliability(r["item"])
             with st.expander("Why this crop? data sources and caveats"):
                 for line in r["reasons"]:
                     st.markdown(f"- {line}")
@@ -186,6 +206,7 @@ with tab_fc:
                        f"{f.horizon_min}-{f.horizon_max} days after the last observation.")
             comp = pd.DataFrame([{"Market": label(x), "P10 (Rs/kg)": x.q10, "Median (Rs/kg)": x.q50, "P90 (Rs/kg)": x.q90,
                                   "Latest (Rs/kg)": x.last_price} for x in fcs]).sort_values("Median (Rs/kg)", ascending=False)
+            show_reliability(crop)
             st.markdown("**Market comparison for the harvest window**")
             st.dataframe(comp.round(1), hide_index=True, width="stretch")
             season = svc.fc.prices[svc.fc.prices.item.isin(series_names)].copy()
@@ -271,7 +292,18 @@ prices overall, {verdict}. Coverage differs by forecast horizon:""")
         f"""
 **Held-out accuracy** (origins from {card['holdout_start']}, scored once):""")
     show = ov[["MAE", "RMSE", "sMAPE", "skill_vs_persistence", "skill_vs_seasonal_naive", "dir_acc"]].round(3)
+    show.loc["Persistence", "dir_acc"] = float("nan")   # persistence predicts no change, so it has no direction
     st.dataframe(show, width="stretch")
+    best = ov["MAE"].astype(float).idxmin()
+    if best != "CatBoost (P50)":
+        st.markdown(f"**{best}** had the lowest error on this test (MAE {ov.loc[best, 'MAE']:.1f} vs {ov.loc['CatBoost (P50)', 'MAE']:.1f} "
+                    "Rs/kg for CatBoost). CatBoost is the deployed model because it was chosen in advance to produce the "
+                    "P10/P50/P90 quantiles the profit simulation needs.")
+    if svc.reliability:
+        st.markdown("**Reliability differs a lot between crops** (held-out period):")
+        rt = pd.DataFrame(svc.reliability).T.loc[lambda d: d.index.isin(svc.profiles["item"])]
+        st.dataframe(rt.sort_values("coverage").round(2).rename(columns={"coverage": "Share inside P10-P90",
+                     "skill_vs_persistence": "Skill vs today's price", "n": "Test cases"}), width="stretch")
     st.caption("Skill = 1 − MAE_model / MAE_baseline; positive means the model beats the baseline. Persistence = 'price stays "
                "where it is today'. Seasonal-naive = 'same price change as last year over the same dates'.")
     st.markdown(
@@ -286,7 +318,7 @@ period, compared with persistence, seasonal-naive, Ridge and Random Forest basel
 - DOA cost/yield figures come from a few districts per crop and survey season; your own costs may differ. Edit them.
 - Forecasts assume market behaviour is unaffected by many farmers following the same advice.
 - No market-arrival or planted-area data exist in the sources used, so **oversupply is not modelled directly**.
-- Crop durations marked "user to confirm" were transcribed from a scanned DOA leaflet and need agronomic verification.
+- Leaflet-derived crop durations were machine-transcribed from a scanned DOA leaflet and are not independently verified.
 - Decision support only: check against local agricultural-officer guidance before committing money.
 """)
     with st.expander("Model card (raw)"):

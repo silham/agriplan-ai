@@ -43,6 +43,22 @@ def compute_farmgate_ratios(prices: pd.DataFrame, costs: pd.DataFrame) -> pd.Dat
     return pd.DataFrame(rows, columns=["item", "season", "district", "doa_farmgate", "harti_wholesale", "ratio"])
 
 
+def crop_reliability(preds: pd.DataFrame) -> dict[str, dict]:
+    """Per-crop track record on the holdout: share of actual prices inside the calibrated P10-P90 range, and median-forecast
+    skill against 'the price stays where it is'. Pooled figures hide large differences between crops."""
+    out = {}
+    names = preds["item"].astype(str)
+    for crop in sorted({*names, *R.PRICE_SERIES}):
+        g = preds[names.isin(R.series_for(crop))]
+        if g.empty:
+            continue
+        actual = g.price_t * np.exp(g.y)
+        err = np.abs(actual - g.price_t * np.exp(g.q50)).mean()
+        out[crop] = {"coverage": float(((g.y >= g.q10) & (g.y <= g.q90)).mean()),
+                     "skill_vs_persistence": float(1 - err / np.abs(actual - g.price_t).mean()), "n": int(len(g))}
+    return out
+
+
 class RecommendationService:
     def __init__(self, root: Path, forecaster: PriceForecastService | None = None):
         self.root = Path(root)
@@ -50,6 +66,8 @@ class RecommendationService:
         cfg = R.load_configs(self.root)
         self.profiles, self.zones, self.costs = cfg["profiles"], cfg["zones"], cfg["costs"]
         self.ratios = compute_farmgate_ratios(self.fc.prices, self.costs)
+        preds = self.root / "reports/holdout_predictions.parquet"
+        self.reliability = crop_reliability(pd.read_parquet(preds)) if preds.exists() else {}
 
     def zone_of(self, district: str) -> str | None:
         z = self.zones[self.zones.district.str.lower() == district.lower()]
