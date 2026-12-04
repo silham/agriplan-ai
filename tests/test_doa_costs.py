@@ -30,3 +30,8 @@ def test_cabbage_2025_yala_values():
     assert r.cost_incl_imputed_lkr_per_acre == 594143
     assert r.cost_excl_imputed_lkr_per_acre == 483551
     assert r.farmgate_price_lkr_per_kg == 87
+
+
+def test_four_digit_numbers_without_a_comma_are_not_truncated():
+    import re
+    assert re.findall(doa_costs._NUM, "1181 * 2918 594,143 87 111.67") == ["1181", "2918", "594,143", "87", "111.67"]

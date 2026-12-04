@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from agriplan import doa_costs  # noqa: E402
 
 # Editions used (verified present on https://doa.gov.lk/sepc-downloads_en/ on 2026-12-02).
-# 2022/23 Maha and older are excluded: pre-dates the post-crisis cost level and some yields parse implausibly.
+# 2022/23 Maha and older are excluded: they pre-date the post-crisis cost level.
 WANT = ["2025 Yala", "2024/25 Maha", "2024 Yala", "2023/24 Maha", "2023 Yala"]
 
 

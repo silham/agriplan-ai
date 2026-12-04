@@ -72,11 +72,11 @@ government sources. Code to rebuild everything: https://github.com/silham/agripl
 | `prices.csv` / `prices.parquet` | {len(prices_pub):,} | Daily wholesale price per vegetable per market (Rs/kg): min, max and mid-point |
 | `cultivation_costs.csv` | {len(costs):,} | Per-acre cost, yield and farm-gate price from DOA *Cost of Cultivation* tables ({costs.season.nunique()} editions) |
 | `crop_profiles.csv` | {len(pd.read_csv(OUT / 'crop_profiles.csv'))} | Days from planting to first harvest, suitable zones, with source quotes |
-| `weather_features.parquet` | {len(pd.read_parquet(OUT / 'weather_features.parquet')):,} | Daily lagged rainfall/temperature features for 4 agro-climatic regions (Open-Meteo) |
+| `weather_features.parquet` | {len(pd.read_parquet(OUT / 'weather_features.parquet')):,} | Daily lagged rainfall/temperature features for 4 agro-climatic regions (Open-Meteo), to {pd.read_parquet(OUT / 'weather_features.parquet').date.max().date()} |
 | `parse_log.csv` | {n_files:,} | One row per source PDF: parse status, format, date resolution |
 
 ## Sources
-- **HARTI** (Hector Kobbekaduwa Agrarian Research and Training Institute) - Daily Food Commodities Bulletin PDFs, https://www.harti.gov.lk/daily-price.php. Wholesale prices; {prices.market.nunique()} markets retained here. Retrieved {pd.Timestamp.today():%Y-%m-%d}.
+- **HARTI** (Hector Kobbekaduwa Agrarian Research and Training Institute) - Daily Food Commodities Bulletin PDFs, https://www.harti.gov.lk/daily-price.php. Wholesale prices; {prices.market.nunique()} markets retained here. Retrieved 2-3 December 2026.
 - **Department of Agriculture, Sri Lanka** - Cost of Cultivation of Agricultural Crops (SEPC), https://doa.gov.lk/sepc-downloads_en/ ; HORDI crop pages https://doa.gov.lk/hordi-crops/ and the DOA/Ministry of Agriculture leaflet "Vegetable harvesting time" (2019).
 - **Open-Meteo** historical weather archive (CC BY 4.0), https://open-meteo.com/ .
 
@@ -92,7 +92,7 @@ government sources. Code to rebuild everything: https://github.com/silham/agripl
 ## Coverage (computed from the files)
 - **Rows:** {len(prices):,} | **Dates:** {prices.date.nunique():,} distinct, {prices.date.min().date()} to {prices.date.max().date()}
 - **Items:** {prices.item.nunique()} | **Markets:** {prices.market.nunique()} | **(item, market) series:** {prices.key.nunique()} (series with >= 200 observations)
-- **Source PDFs parsed:** {ok:,} of {n_files:,} ({ok / n_files:.1%})
+- **Source PDFs:** {ok:,} of {n_files:,} downloaded reports parsed. HARTI's index listed 4 further reports that returned HTTP 404.
 
 {md_table(per_year)}
 
@@ -103,7 +103,7 @@ government sources. Code to rebuild everything: https://github.com/silham/agripl
 ## `cultivation_costs` columns
 `crop_raw, system (irrigated/rain-fed), district, season, cost_incl_imputed_lkr_per_acre, cost_excl_imputed_lkr_per_acre, yield_kg_per_acre, farmgate_price_lkr_per_kg, harvest_by_buyer, source_doc, source_page, source_url, harti_item, retrieved`.
 Each row is one DOA survey table for ONE district and season - not a national average. "Imputed" cost includes the value of family labour.
-Editions: {', '.join(sorted(costs.season.unique()))}. Older editions were excluded (pre-crisis cost level; some yields did not parse plausibly).
+Editions: {', '.join(sorted(costs.season.unique()))}. Older editions were excluded because they reflect the pre-crisis cost level.
 
 ## Cleaning and transformations
 1. PDF tables are parsed with PyMuPDF using column x-coordinate bands built from the market header row (two PDF layouts supported).

@@ -17,7 +17,7 @@ import requests
 SEPC_URL = "https://doa.gov.lk/sepc-downloads_en/"
 DRIVE_URL = "https://drive.usercontent.google.com/download?id={id}&export=download&confirm=t"
 
-_NUM = r"\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?"
+_NUM = r"\d+(?:,\d{3})*(?:\.\d+)?"   # 594,143 and 1181 are both whole numbers
 
 
 def _n(s: str) -> float:
