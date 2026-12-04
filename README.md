@@ -10,7 +10,7 @@ CM3720 Machine Learning continuous assessment - *Building and deploying an ML ap
 | | |
 |---|---|
 | 🚀 **Live app** | https://agriplan.streamlit.app/ |
-| 📦 **Dataset** | DATASET_URL_TODO (also in [`dataset/`](dataset/) in this repo) · [data card](DATA_CARD.md) |
+| 📦 **Dataset** | https://github.com/silham/agriplan-ai/tree/main/dataset · [data card](DATA_CARD.md) |
 | 💻 **Repository** | https://github.com/silham/agriplan-ai |
 
 > **Free-tier note:** Streamlit Community Cloud puts idle apps to sleep. If the page shows "Wake up", click the button and wait ~30 s.
