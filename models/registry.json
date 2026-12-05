@@ -1,0 +1,22 @@
+{
+  "production": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "status": "production",
+      "trained_at": "2026-12-04T07:53:43",
+      "git_commit": "fd7c76b",
+      "data_last_date": "2026-12-02",
+      "data_sha256": "81df9ccd2ad6323dd95e989874a7a4d80efdc47903731346478c9067aac13a12",
+      "n_train_rows": 647362,
+      "evaluation": {
+        "type": "original holdout: forecasts made from 2025-12-01",
+        "n": 133183,
+        "mae_lkr_per_kg": 88.31,
+        "skill_vs_persistence": 0.214,
+        "p10_p90_coverage": 0.8339
+      },
+      "model_sha256": "23e382657f06da826b885b8bd2a85460a02001f1da68dc4e06badb906f6c4a2a"
+    }
+  ]
+}
