@@ -86,7 +86,7 @@ government sources. Code to rebuild everything: https://github.com/silham/agripl
 | `parse_log.csv` | {n_files:,} | One row per source PDF: parse status, format, date resolution |
 
 ## Sources
-- **HARTI** (Hector Kobbekaduwa Agrarian Research and Training Institute) - Daily Food Commodities Bulletin PDFs, https://www.harti.gov.lk/daily-price.php. Wholesale prices; {prices.market.nunique()} markets retained here. Retrieved 2-3 December 2026.
+- **HARTI** (Hector Kobbekaduwa Agrarian Research and Training Institute) - Daily Food Commodities Bulletin PDFs, https://www.harti.gov.lk/daily-price.php. Wholesale prices; {prices.market.nunique()} markets retained here. First retrieved 2-3 December 2026; newer reports are added by the retraining job, so the copy in the GitHub repository can be ahead of other published copies. Latest observation here: {prices.date.max().date()}.
 - **Department of Agriculture, Sri Lanka** - Cost of Cultivation of Agricultural Crops (SEPC), https://doa.gov.lk/sepc-downloads_en/ ; HORDI crop pages https://doa.gov.lk/hordi-crops/ and the DOA/Ministry of Agriculture leaflet "Vegetable harvesting time" (2019).
 - **Open-Meteo** historical weather archive (CC BY 4.0), https://open-meteo.com/ .
 
@@ -102,7 +102,7 @@ government sources. Code to rebuild everything: https://github.com/silham/agripl
 ## Coverage (computed from the files)
 - **Rows:** {len(prices):,} | **Dates:** {prices.date.nunique():,} distinct, {prices.date.min().date()} to {prices.date.max().date()}
 - **Items:** {prices.item.nunique()} | **Markets:** {prices.market.nunique()} | **(item, market) series:** {prices.key.nunique()} (series with >= 200 observations)
-- **Source PDFs:** {ok:,} of {n_files:,} downloaded reports parsed. HARTI's index listed 4 further reports that returned HTTP 404.
+- **Source PDFs:** {ok:,} of {n_files:,} downloaded reports parsed. At the first build (December 2026), HARTI's index listed 4 further reports that returned HTTP 404.
 
 {md_table(per_year)}
 

@@ -4,7 +4,7 @@ Steps:
   1. validate the price table; stop if there is nothing new since the production model was trained
   2. evaluation twin: score harvests of the last 120 days using a model that saw nothing from after any scored
      forecast was made (see `evaluation_split`)
-  3. gate on that score; if it fails, register the attempt as `rejected` and exit 1 (nothing is replaced)
+  3. gate on that score; if it fails, register the attempt as `rejected` and exit 3 (the model is not replaced)
   4. refit on all labelled cases, check the model serves every recommendable crop, then replace the production files
 
 Hyper-parameters and interval offsets come from the production model card. Re-tuning them is a separate, manual job
@@ -35,6 +35,7 @@ from agriplan import validate as V  # noqa: E402
 from agriplan.forecast import PriceForecastService  # noqa: E402
 
 ORIGIN_STEP = 4   # same origin sub-sampling as the original training run
+REJECTED = 3      # exit status: gate failed (distinct from 1 = could not run), so the workflow still publishes the data
 
 
 def report(title: str, lines: list[str]) -> None:
@@ -146,7 +147,7 @@ def main() -> int:
             for k, v in evaluation["by_horizon"].items()]
         if a.dry_run:
             report(f"Dry run of {version}: {'would be promoted' if passed else 'would be rejected'}", lines)
-            return 0 if passed else 1
+            return 0 if passed else REJECTED
 
         if passed:
             shutil.copy(stage / "models/catboost_q.cbm", ROOT / "models/catboost_q.cbm")
@@ -157,7 +158,7 @@ def main() -> int:
         G.save(ROOT, G.add(reg, entry))
 
     report(f"{version} {'promoted to production' if passed else 'REJECTED; the previous model stays'}", lines)
-    return 0 if passed else 1
+    return 0 if passed else REJECTED
 
 
 if __name__ == "__main__":
