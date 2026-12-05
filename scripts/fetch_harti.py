@@ -44,18 +44,23 @@ def main():
     print(f"parsed OK: {ok}/{len(meta)} ({ok/len(meta):.1%})  rows={len(raw):,}  [{time.time()-t0:.0f}s]", flush=True)
     print(meta.status.value_counts().to_string(), flush=True)
 
-    raw, n_moved = harti.split_date_collisions(
-        raw, dict(zip(meta.path.str.split("/").str[-1], pd.to_datetime(meta.file_date))))
-    print(f"moved {n_moved} reports to their filename date (header date already used by another report)", flush=True)
-    raw, n_dup = harti.drop_stale_copies(raw)
-    print(f"dropped {n_dup} files that are verbatim copies of the previous day's table; rows={len(raw):,}", flush=True)
+    meta = meta.assign(path=meta.path.str.split("/").str[-1])
+    # parsed rows BEFORE date/duplicate cleaning: lets CI rebuild and update the data without the 1.3 GB of PDFs
+    interim = ROOT / "data/interim"
+    interim.mkdir(parents=True, exist_ok=True)
+    raw.to_parquet(interim / "harti_parsed.parquet", index=False)
+
+    df, raw, counts = harti.build_prices(raw, meta, min_obs=a.min_obs)
+    print(f"moved {counts['moved_to_file_date']} reports to their filename date (header date already used by another "
+          f"report); dropped {counts['stale_copies_dropped']} verbatim copies of the previous day's table; "
+          f"rows={len(raw):,}", flush=True)
     print(meta.date_src.value_counts().to_string(), flush=True)
 
     out = ROOT / "data/processed"
     out.mkdir(parents=True, exist_ok=True)
-    meta.assign(path=meta.path.str.split("/").str[-1]).to_csv(out / "parse_log.csv", index=False)
+    meta.to_csv(out / "parse_log.csv", index=False)
+    (ROOT / "data/raw").mkdir(parents=True, exist_ok=True)
     raw.to_parquet(ROOT / "data/raw/prices_raw.parquet", index=False)
-    df = harti.tidy(raw, min_obs=a.min_obs)
     df.to_parquet(out / "prices.parquet", index=False)
     print(f"tidy rows={len(df):,} dates={df.date.nunique()} items={df.item.nunique()} "
           f"markets={df.market.nunique()} series={df.key.nunique()}  "

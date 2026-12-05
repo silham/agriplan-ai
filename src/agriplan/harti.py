@@ -363,6 +363,17 @@ def split_date_collisions(raw: pd.DataFrame, file_dates: dict) -> tuple[pd.DataF
     return out, len(moved)
 
 
+def build_prices(parsed: pd.DataFrame, parse_log: pd.DataFrame, min_obs: int = 200) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+    """Turn parsed report rows into the tidy price table. Same steps for a full rebuild and an incremental update.
+
+    parsed: rows from `parse_all` (column `file` = PDF file name). parse_log: one row per report with `path` (file name)
+    and `file_date`. Returns (tidy prices, cleaned raw rows, counts)."""
+    file_dates = dict(zip(parse_log.path.astype(str).str.split("/").str[-1], pd.to_datetime(parse_log.file_date)))
+    raw, n_moved = split_date_collisions(parsed, file_dates)
+    raw, n_dup = drop_stale_copies(raw)
+    return tidy(raw, min_obs=min_obs), raw, {"moved_to_file_date": n_moved, "stale_copies_dropped": n_dup}
+
+
 def drop_stale_copies(raw: pd.DataFrame) -> tuple[pd.DataFrame, int]:
     """Drop whole files whose price table is identical to that of the previous file (same-values stale re-uploads)."""
     sig = (raw.sort_values(["file", "item_raw", "market"])
