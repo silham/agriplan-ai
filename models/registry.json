@@ -1,9 +1,9 @@
 {
-  "production": "v1",
+  "production": "v2",
   "versions": [
     {
       "version": "v1",
-      "status": "production",
+      "status": "superseded",
       "trained_at": "2026-12-04T07:53:43",
       "git_commit": "fd7c76b",
       "data_last_date": "2026-12-02",
@@ -17,6 +17,50 @@
         "p10_p90_coverage": 0.8339
       },
       "model_sha256": "23e382657f06da826b885b8bd2a85460a02001f1da68dc4e06badb906f6c4a2a"
+    },
+    {
+      "version": "v2",
+      "status": "production",
+      "trained_at": "2026-12-05T16:23:33",
+      "git_commit": "6311dd6",
+      "data_last_date": "2026-12-04",
+      "data_sha256": "8be70da404176f6ab7c619eaca129f2d65daa9340ce5ea5cf58f5cdc7f768bc3",
+      "n_train_rows": 742725,
+      "evaluation": {
+        "type": "harvest dates 2026-08-06 to 2026-12-04; twin trained on harvests before 2026-02-07",
+        "n": 59775,
+        "mae_lkr_per_kg": 100.88,
+        "skill_vs_persistence": 0.0765,
+        "p10_p90_coverage": 0.7938,
+        "by_horizon": {
+          "14-45d": {
+            "n": 15479,
+            "skill_vs_persistence": 0.0323,
+            "p10_p90_coverage": 0.8085
+          },
+          "60-75d": {
+            "n": 9634,
+            "skill_vs_persistence": 0.1194,
+            "p10_p90_coverage": 0.7834
+          },
+          "90-105d": {
+            "n": 10040,
+            "skill_vs_persistence": 0.1636,
+            "p10_p90_coverage": 0.8069
+          },
+          "120-135d": {
+            "n": 9348,
+            "skill_vs_persistence": 0.0914,
+            "p10_p90_coverage": 0.7897
+          },
+          "150-180d": {
+            "n": 15274,
+            "skill_vs_persistence": 0.0023,
+            "p10_p90_coverage": 0.7793
+          }
+        }
+      },
+      "model_sha256": "5ca1484f0302731d9b7267d29e55e5a715177a9a060bf86560c54feb70b9897c"
     }
   ]
 }

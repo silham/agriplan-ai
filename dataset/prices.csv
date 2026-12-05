@@ -320684,19 +320684,25 @@ date,item,market,price_min,price_max,price_avg
 2026-12-02,Ash Plantains,Bandarawela,200.0,220.0,210.0
 2026-12-02,Ash Plantains,Dambulla,140.0,180.0,160.0
 2026-12-02,Ash Plantains,Kandy,200.0,230.0,215.0
+2026-12-02,Ash Plantains,Meegoda,200.0,230.0,215.0
 2026-12-02,Ash Plantains,Peliyagoda,160.0,200.0,180.0
 2026-12-02,Ash Plantains,Thambuththegama,150.0,180.0,165.0
+2026-12-02,Ash Plantains,Veyangoda,210.0,240.0,225.0
 2026-12-02,Beans,Bandarawela,350.0,380.0,365.0
 2026-12-02,Beans,Dambulla,280.0,350.0,315.0
 2026-12-02,Beans,Kandy,350.0,400.0,375.0
 2026-12-02,Beans,Keppetipola,300.0,380.0,340.0
+2026-12-02,Beans,Meegoda,370.0,420.0,395.0
 2026-12-02,Beans,Nuwaraeliya,350.0,380.0,365.0
 2026-12-02,Beans,Peliyagoda,350.0,450.0,400.0
 2026-12-02,Beans,Thambuththegama,330.0,380.0,355.0
+2026-12-02,Beans,Veyangoda,360.0,400.0,380.0
 2026-12-02,Beet root,Dambulla,400.0,450.0,425.0
 2026-12-02,Beet root,Kandy,500.0,520.0,510.0
+2026-12-02,Beet root,Meegoda,520.0,550.0,535.0
 2026-12-02,Beet root,Peliyagoda,450.0,500.0,475.0
 2026-12-02,Beet root,Thambuththegama,450.0,520.0,485.0
+2026-12-02,Beet root,Veyangoda,500.0,530.0,515.0
 2026-12-02,Beet root (N'Eliya),Bandarawela,470.0,500.0,485.0
 2026-12-02,Beet root (N'Eliya),Dambulla,450.0,460.0,455.0
 2026-12-02,Beet root (N'Eliya),Kandy,550.0,570.0,560.0
@@ -320707,19 +320713,25 @@ date,item,market,price_min,price_max,price_avg
 2026-12-02,Big Onion (Imported),Dambulla,250.0,300.0,275.0
 2026-12-02,Big Onion (Imported),Kandy,250.0,320.0,285.0
 2026-12-02,Big Onion (Imported),Keppetipola,260.0,280.0,270.0
+2026-12-02,Big Onion (Imported),Meegoda,280.0,285.0,282.5
 2026-12-02,Big Onion (Imported),Peliyagoda,245.0,290.0,267.5
 2026-12-02,Big Onion (Imported),Thambuththegama,260.0,300.0,280.0
+2026-12-02,Big Onion (Imported),Veyangoda,285.0,290.0,287.5
 2026-12-02,Big Onion (Local),Dambulla,320.0,330.0,325.0
 2026-12-02,Bitter Gourd,Bandarawela,400.0,420.0,410.0
 2026-12-02,Bitter Gourd,Dambulla,400.0,500.0,450.0
 2026-12-02,Bitter Gourd,Kandy,420.0,450.0,435.0
+2026-12-02,Bitter Gourd,Meegoda,420.0,450.0,435.0
 2026-12-02,Bitter Gourd,Peliyagoda,450.0,500.0,475.0
 2026-12-02,Bitter Gourd,Thambuththegama,350.0,400.0,375.0
+2026-12-02,Bitter Gourd,Veyangoda,440.0,470.0,455.0
 2026-12-02,Brinjals,Bandarawela,290.0,325.0,307.5
 2026-12-02,Brinjals,Dambulla,275.0,320.0,297.5
 2026-12-02,Brinjals,Kandy,305.0,340.0,322.5
+2026-12-02,Brinjals,Meegoda,345.0,405.0,375.0
 2026-12-02,Brinjals,Peliyagoda,250.0,325.0,287.5
 2026-12-02,Brinjals,Thambuththegama,265.0,310.0,287.5
+2026-12-02,Brinjals,Veyangoda,360.0,405.0,382.5
 2026-12-02,Cabbage (Kandy),Dambulla,300.0,350.0,325.0
 2026-12-02,Cabbage (Kandy),Kandy,300.0,330.0,315.0
 2026-12-02,Cabbage (Kandy),Peliyagoda,300.0,350.0,325.0
@@ -320727,110 +320739,508 @@ date,item,market,price_min,price_max,price_avg
 2026-12-02,Cabbage (N'Eliya),Bandarawela,270.0,300.0,285.0
 2026-12-02,Cabbage (N'Eliya),Kandy,360.0,370.0,365.0
 2026-12-02,Cabbage (N'Eliya),Keppetipola,260.0,320.0,290.0
+2026-12-02,Cabbage (N'Eliya),Meegoda,330.0,380.0,355.0
 2026-12-02,Cabbage (N'Eliya),Nuwaraeliya,310.0,330.0,320.0
+2026-12-02,Cabbage (N'Eliya),Veyangoda,320.0,350.0,335.0
 2026-12-02,Capsicum,Bandarawela,800.0,880.0,840.0
 2026-12-02,Capsicum,Dambulla,700.0,800.0,750.0
 2026-12-02,Capsicum,Kandy,700.0,750.0,725.0
 2026-12-02,Capsicum,Keppetipola,750.0,850.0,800.0
+2026-12-02,Capsicum,Meegoda,800.0,850.0,825.0
 2026-12-02,Capsicum,Nuwaraeliya,850.0,880.0,865.0
 2026-12-02,Capsicum,Peliyagoda,700.0,800.0,750.0
 2026-12-02,Capsicum,Thambuththegama,600.0,700.0,650.0
+2026-12-02,Capsicum,Veyangoda,830.0,880.0,855.0
 2026-12-02,Carrot,Bandarawela,600.0,640.0,620.0
 2026-12-02,Carrot,Dambulla,550.0,670.0,610.0
 2026-12-02,Carrot,Kandy,650.0,680.0,665.0
 2026-12-02,Carrot,Keppetipola,550.0,600.0,575.0
+2026-12-02,Carrot,Meegoda,600.0,670.0,635.0
 2026-12-02,Carrot,Nuwaraeliya,610.0,630.0,620.0
 2026-12-02,Carrot,Peliyagoda,600.0,650.0,625.0
 2026-12-02,Carrot,Thambuththegama,650.0,700.0,675.0
+2026-12-02,Carrot,Veyangoda,620.0,650.0,635.0
 2026-12-02,Cucumber,Bandarawela,80.0,90.0,85.0
 2026-12-02,Cucumber,Dambulla,40.0,50.0,45.0
 2026-12-02,Cucumber,Kandy,90.0,100.0,95.0
 2026-12-02,Cucumber,Keppetipola,60.0,100.0,80.0
+2026-12-02,Cucumber,Meegoda,70.0,90.0,80.0
 2026-12-02,Cucumber,Peliyagoda,70.0,100.0,85.0
 2026-12-02,Cucumber,Thambuththegama,25.0,40.0,32.5
+2026-12-02,Cucumber,Veyangoda,80.0,100.0,90.0
 2026-12-02,Green Chillies,Bandarawela,550.0,580.0,565.0
 2026-12-02,Green Chillies,Dambulla,500.0,600.0,550.0
 2026-12-02,Green Chillies,Kandy,500.0,550.0,525.0
 2026-12-02,Green Chillies,Keppetipola,550.0,650.0,600.0
+2026-12-02,Green Chillies,Meegoda,580.0,600.0,590.0
 2026-12-02,Green Chillies,Peliyagoda,400.0,500.0,450.0
 2026-12-02,Green Chillies,Thambuththegama,500.0,550.0,525.0
+2026-12-02,Green Chillies,Veyangoda,560.0,600.0,580.0
 2026-12-02,Knolkhol,Bandarawela,370.0,400.0,385.0
 2026-12-02,Knolkhol,Dambulla,300.0,380.0,340.0
 2026-12-02,Knolkhol,Kandy,320.0,350.0,335.0
 2026-12-02,Knolkhol,Keppetipola,350.0,400.0,375.0
+2026-12-02,Knolkhol,Meegoda,430.0,450.0,440.0
 2026-12-02,Knolkhol,Nuwaraeliya,360.0,380.0,370.0
 2026-12-02,Knolkhol,Peliyagoda,300.0,350.0,325.0
+2026-12-02,Knolkhol,Veyangoda,400.0,440.0,420.0
 2026-12-02,Ladies Fingers,Bandarawela,90.0,100.0,95.0
 2026-12-02,Ladies Fingers,Dambulla,40.0,60.0,50.0
 2026-12-02,Ladies Fingers,Kandy,70.0,80.0,75.0
+2026-12-02,Ladies Fingers,Meegoda,100.0,120.0,110.0
 2026-12-02,Ladies Fingers,Peliyagoda,60.0,100.0,80.0
 2026-12-02,Ladies Fingers,Thambuththegama,40.0,60.0,50.0
+2026-12-02,Ladies Fingers,Veyangoda,110.0,130.0,120.0
 2026-12-02,Leeks,Bandarawela,270.0,280.0,275.0
 2026-12-02,Leeks,Dambulla,260.0,330.0,295.0
 2026-12-02,Leeks,Kandy,320.0,350.0,335.0
 2026-12-02,Leeks,Keppetipola,230.0,280.0,255.0
+2026-12-02,Leeks,Meegoda,300.0,330.0,315.0
 2026-12-02,Leeks,Nuwaraeliya,280.0,300.0,290.0
 2026-12-02,Leeks,Peliyagoda,300.0,320.0,310.0
 2026-12-02,Leeks,Thambuththegama,300.0,340.0,320.0
+2026-12-02,Leeks,Veyangoda,300.0,330.0,315.0
 2026-12-02,Lime,Bandarawela,900.0,1000.0,950.0
 2026-12-02,Lime,Dambulla,650.0,800.0,725.0
 2026-12-02,Lime,Kandy,700.0,800.0,750.0
+2026-12-02,Lime,Meegoda,900.0,1000.0,950.0
 2026-12-02,Lime,Peliyagoda,800.0,900.0,850.0
 2026-12-02,Lime,Thambuththegama,700.0,850.0,775.0
+2026-12-02,Lime,Veyangoda,900.0,1050.0,975.0
 2026-12-02,Long Beans,Bandarawela,180.0,200.0,190.0
 2026-12-02,Long Beans,Dambulla,80.0,120.0,100.0
 2026-12-02,Long Beans,Kandy,150.0,170.0,160.0
+2026-12-02,Long Beans,Meegoda,100.0,120.0,110.0
 2026-12-02,Long Beans,Peliyagoda,200.0,300.0,250.0
 2026-12-02,Long Beans,Thambuththegama,100.0,130.0,115.0
+2026-12-02,Long Beans,Veyangoda,120.0,140.0,130.0
 2026-12-02,Luffa,Bandarawela,180.0,200.0,190.0
 2026-12-02,Luffa,Dambulla,120.0,150.0,135.0
 2026-12-02,Luffa,Kandy,180.0,200.0,190.0
+2026-12-02,Luffa,Meegoda,160.0,190.0,175.0
 2026-12-02,Luffa,Peliyagoda,200.0,250.0,225.0
 2026-12-02,Luffa,Thambuththegama,120.0,150.0,135.0
+2026-12-02,Luffa,Veyangoda,180.0,210.0,195.0
 2026-12-02,Manioc,Dambulla,70.0,90.0,80.0
 2026-12-02,Manioc,Kandy,100.0,110.0,105.0
 2026-12-02,Manioc,Keppetipola,80.0,110.0,95.0
+2026-12-02,Manioc,Meegoda,100.0,120.0,110.0
 2026-12-02,Manioc,Peliyagoda,100.0,130.0,115.0
 2026-12-02,Manioc,Thambuththegama,80.0,110.0,95.0
+2026-12-02,Manioc,Veyangoda,120.0,140.0,130.0
 2026-12-02,Potato (Imported),Bandarawela,180.0,185.0,182.5
 2026-12-02,Potato (Imported),Dambulla,150.0,230.0,190.0
 2026-12-02,Potato (Imported),Kandy,165.0,250.0,207.5
+2026-12-02,Potato (Imported),Meegoda,160.0,245.0,202.5
 2026-12-02,Potato (Imported),Peliyagoda,140.0,230.0,185.0
 2026-12-02,Potato (Imported),Thambuththegama,150.0,160.0,155.0
+2026-12-02,Potato (Imported),Veyangoda,160.0,240.0,200.0
 2026-12-02,Potato (Nuwaraeliya),Kandy,390.0,400.0,395.0
+2026-12-02,Potato (Nuwaraeliya),Meegoda,400.0,420.0,410.0
 2026-12-02,Potato (Nuwaraeliya),Nuwaraeliya,360.0,375.0,367.5
 2026-12-02,Potato (Nuwaraeliya),Peliyagoda,380.0,420.0,400.0
+2026-12-02,Potato (Nuwaraeliya),Veyangoda,410.0,420.0,415.0
 2026-12-02,Potato (Welimada),Bandarawela,360.0,370.0,365.0
 2026-12-02,Potato (Welimada),Dambulla,340.0,350.0,345.0
 2026-12-02,Potato (Welimada),Keppetipola,300.0,350.0,325.0
+2026-12-02,Potato (Welimada),Meegoda,360.0,370.0,365.0
 2026-12-02,Pumpkin,Bandarawela,130.0,140.0,135.0
 2026-12-02,Pumpkin,Dambulla,90.0,110.0,100.0
 2026-12-02,Pumpkin,Kandy,100.0,130.0,115.0
 2026-12-02,Pumpkin,Keppetipola,100.0,130.0,115.0
+2026-12-02,Pumpkin,Meegoda,110.0,130.0,120.0
 2026-12-02,Pumpkin,Peliyagoda,140.0,150.0,145.0
 2026-12-02,Pumpkin,Thambuththegama,100.0,130.0,115.0
+2026-12-02,Pumpkin,Veyangoda,120.0,140.0,130.0
 2026-12-02,Raddish,Bandarawela,120.0,140.0,130.0
 2026-12-02,Raddish,Dambulla,60.0,80.0,70.0
 2026-12-02,Raddish,Kandy,150.0,180.0,165.0
 2026-12-02,Raddish,Keppetipola,100.0,150.0,125.0
+2026-12-02,Raddish,Meegoda,110.0,130.0,120.0
 2026-12-02,Raddish,Nuwaraeliya,140.0,160.0,150.0
 2026-12-02,Raddish,Peliyagoda,80.0,120.0,100.0
 2026-12-02,Raddish,Thambuththegama,100.0,120.0,110.0
+2026-12-02,Raddish,Veyangoda,120.0,150.0,135.0
 2026-12-02,Snake Gourd,Bandarawela,260.0,280.0,270.0
 2026-12-02,Snake Gourd,Dambulla,230.0,280.0,255.0
 2026-12-02,Snake Gourd,Kandy,250.0,270.0,260.0
+2026-12-02,Snake Gourd,Meegoda,280.0,330.0,305.0
 2026-12-02,Snake Gourd,Peliyagoda,200.0,250.0,225.0
 2026-12-02,Snake Gourd,Thambuththegama,160.0,200.0,180.0
+2026-12-02,Snake Gourd,Veyangoda,300.0,320.0,310.0
 2026-12-02,Sweet Potatoe,Bandarawela,220.0,230.0,225.0
 2026-12-02,Sweet Potatoe,Dambulla,140.0,200.0,170.0
 2026-12-02,Sweet Potatoe,Kandy,210.0,240.0,225.0
 2026-12-02,Sweet Potatoe,Keppetipola,200.0,250.0,225.0
+2026-12-02,Sweet Potatoe,Meegoda,200.0,220.0,210.0
 2026-12-02,Sweet Potatoe,Peliyagoda,200.0,230.0,215.0
 2026-12-02,Sweet Potatoe,Thambuththegama,210.0,230.0,220.0
+2026-12-02,Sweet Potatoe,Veyangoda,200.0,230.0,215.0
 2026-12-02,Tomato,Bandarawela,350.0,400.0,375.0
 2026-12-02,Tomato,Dambulla,350.0,450.0,400.0
 2026-12-02,Tomato,Kandy,400.0,450.0,425.0
 2026-12-02,Tomato,Keppetipola,300.0,350.0,325.0
+2026-12-02,Tomato,Meegoda,450.0,550.0,500.0
 2026-12-02,Tomato,Nuwaraeliya,380.0,420.0,400.0
 2026-12-02,Tomato,Peliyagoda,350.0,450.0,400.0
 2026-12-02,Tomato,Thambuththegama,500.0,550.0,525.0
+2026-12-02,Tomato,Veyangoda,530.0,580.0,555.0
+2026-12-03,Ash Plantains,Bandarawela,180.0,200.0,190.0
+2026-12-03,Ash Plantains,Dambulla,130.0,150.0,140.0
+2026-12-03,Ash Plantains,Kandy,200.0,220.0,210.0
+2026-12-03,Ash Plantains,Meegoda,200.0,230.0,215.0
+2026-12-03,Ash Plantains,Peliyagoda,130.0,160.0,145.0
+2026-12-03,Ash Plantains,Thambuththegama,130.0,160.0,145.0
+2026-12-03,Ash Plantains,Veyangoda,220.0,240.0,230.0
+2026-12-03,Beans,Bandarawela,300.0,340.0,320.0
+2026-12-03,Beans,Dambulla,270.0,350.0,310.0
+2026-12-03,Beans,Kandy,300.0,350.0,325.0
+2026-12-03,Beans,Keppetipola,300.0,350.0,325.0
+2026-12-03,Beans,Meegoda,350.0,400.0,375.0
+2026-12-03,Beans,Nuwaraeliya,330.0,360.0,345.0
+2026-12-03,Beans,Peliyagoda,250.0,350.0,300.0
+2026-12-03,Beans,Thambuththegama,340.0,380.0,360.0
+2026-12-03,Beans,Veyangoda,350.0,380.0,365.0
+2026-12-03,Beet root,Dambulla,450.0,550.0,500.0
+2026-12-03,Beet root,Kandy,500.0,520.0,510.0
+2026-12-03,Beet root,Meegoda,500.0,540.0,520.0
+2026-12-03,Beet root,Peliyagoda,400.0,450.0,425.0
+2026-12-03,Beet root,Thambuththegama,400.0,480.0,440.0
+2026-12-03,Beet root,Veyangoda,500.0,520.0,510.0
+2026-12-03,Beet root (N'Eliya),Bandarawela,480.0,520.0,500.0
+2026-12-03,Beet root (N'Eliya),Dambulla,450.0,480.0,465.0
+2026-12-03,Beet root (N'Eliya),Kandy,550.0,570.0,560.0
+2026-12-03,Beet root (N'Eliya),Keppetipola,450.0,500.0,475.0
+2026-12-03,Beet root (N'Eliya),Nuwaraeliya,460.0,500.0,480.0
+2026-12-03,Beet root (N'Eliya),Peliyagoda,550.0,600.0,575.0
+2026-12-03,Big Onion (Imported),Bandarawela,300.0,310.0,305.0
+2026-12-03,Big Onion (Imported),Dambulla,240.0,300.0,270.0
+2026-12-03,Big Onion (Imported),Kandy,250.0,315.0,282.5
+2026-12-03,Big Onion (Imported),Keppetipola,250.0,320.0,285.0
+2026-12-03,Big Onion (Imported),Meegoda,280.0,285.0,282.5
+2026-12-03,Big Onion (Imported),Peliyagoda,250.0,290.0,270.0
+2026-12-03,Big Onion (Imported),Thambuththegama,255.0,300.0,277.5
+2026-12-03,Big Onion (Imported),Veyangoda,285.0,290.0,287.5
+2026-12-03,Big Onion (Local),Dambulla,320.0,330.0,325.0
+2026-12-03,Bitter Gourd,Bandarawela,380.0,420.0,400.0
+2026-12-03,Bitter Gourd,Dambulla,400.0,450.0,425.0
+2026-12-03,Bitter Gourd,Kandy,400.0,420.0,410.0
+2026-12-03,Bitter Gourd,Meegoda,400.0,450.0,425.0
+2026-12-03,Bitter Gourd,Peliyagoda,450.0,500.0,475.0
+2026-12-03,Bitter Gourd,Thambuththegama,360.0,400.0,380.0
+2026-12-03,Bitter Gourd,Veyangoda,450.0,500.0,475.0
+2026-12-03,Brinjals,Bandarawela,275.0,310.0,292.5
+2026-12-03,Brinjals,Dambulla,250.0,310.0,280.0
+2026-12-03,Brinjals,Kandy,305.0,340.0,322.5
+2026-12-03,Brinjals,Meegoda,330.0,385.0,357.5
+2026-12-03,Brinjals,Peliyagoda,250.0,325.0,287.5
+2026-12-03,Brinjals,Thambuththegama,260.0,325.0,292.5
+2026-12-03,Brinjals,Veyangoda,350.0,380.0,365.0
+2026-12-03,Cabbage (Kandy),Dambulla,280.0,350.0,315.0
+2026-12-03,Cabbage (Kandy),Kandy,300.0,350.0,325.0
+2026-12-03,Cabbage (Kandy),Peliyagoda,360.0,400.0,380.0
+2026-12-03,Cabbage (Kandy),Thambuththegama,330.0,400.0,365.0
+2026-12-03,Cabbage (N'Eliya),Bandarawela,270.0,310.0,290.0
+2026-12-03,Cabbage (N'Eliya),Kandy,370.0,380.0,375.0
+2026-12-03,Cabbage (N'Eliya),Keppetipola,220.0,280.0,250.0
+2026-12-03,Cabbage (N'Eliya),Meegoda,350.0,400.0,375.0
+2026-12-03,Cabbage (N'Eliya),Nuwaraeliya,310.0,330.0,320.0
+2026-12-03,Cabbage (N'Eliya),Veyangoda,330.0,350.0,340.0
+2026-12-03,Capsicum,Bandarawela,800.0,870.0,835.0
+2026-12-03,Capsicum,Dambulla,700.0,850.0,775.0
+2026-12-03,Capsicum,Kandy,700.0,750.0,725.0
+2026-12-03,Capsicum,Keppetipola,800.0,900.0,850.0
+2026-12-03,Capsicum,Meegoda,800.0,900.0,850.0
+2026-12-03,Capsicum,Nuwaraeliya,860.0,880.0,870.0
+2026-12-03,Capsicum,Peliyagoda,600.0,700.0,650.0
+2026-12-03,Capsicum,Thambuththegama,700.0,750.0,725.0
+2026-12-03,Capsicum,Veyangoda,850.0,900.0,875.0
+2026-12-03,Carrot,Bandarawela,600.0,630.0,615.0
+2026-12-03,Carrot,Dambulla,550.0,660.0,605.0
+2026-12-03,Carrot,Kandy,630.0,650.0,640.0
+2026-12-03,Carrot,Keppetipola,500.0,600.0,550.0
+2026-12-03,Carrot,Meegoda,580.0,660.0,620.0
+2026-12-03,Carrot,Nuwaraeliya,620.0,630.0,625.0
+2026-12-03,Carrot,Peliyagoda,500.0,550.0,525.0
+2026-12-03,Carrot,Thambuththegama,630.0,680.0,655.0
+2026-12-03,Carrot,Veyangoda,630.0,650.0,640.0
+2026-12-03,Cucumber,Bandarawela,80.0,90.0,85.0
+2026-12-03,Cucumber,Dambulla,40.0,60.0,50.0
+2026-12-03,Cucumber,Kandy,80.0,90.0,85.0
+2026-12-03,Cucumber,Keppetipola,60.0,100.0,80.0
+2026-12-03,Cucumber,Meegoda,70.0,90.0,80.0
+2026-12-03,Cucumber,Peliyagoda,60.0,80.0,70.0
+2026-12-03,Cucumber,Thambuththegama,20.0,30.0,25.0
+2026-12-03,Cucumber,Veyangoda,80.0,100.0,90.0
+2026-12-03,Green Chillies,Bandarawela,570.0,620.0,595.0
+2026-12-03,Green Chillies,Dambulla,550.0,650.0,600.0
+2026-12-03,Green Chillies,Kandy,650.0,700.0,675.0
+2026-12-03,Green Chillies,Keppetipola,600.0,650.0,625.0
+2026-12-03,Green Chillies,Meegoda,600.0,650.0,625.0
+2026-12-03,Green Chillies,Peliyagoda,400.0,500.0,450.0
+2026-12-03,Green Chillies,Thambuththegama,600.0,650.0,625.0
+2026-12-03,Green Chillies,Veyangoda,650.0,700.0,675.0
+2026-12-03,Knolkhol,Bandarawela,360.0,400.0,380.0
+2026-12-03,Knolkhol,Dambulla,300.0,350.0,325.0
+2026-12-03,Knolkhol,Kandy,320.0,350.0,335.0
+2026-12-03,Knolkhol,Keppetipola,300.0,400.0,350.0
+2026-12-03,Knolkhol,Meegoda,420.0,480.0,450.0
+2026-12-03,Knolkhol,Nuwaraeliya,360.0,380.0,370.0
+2026-12-03,Knolkhol,Peliyagoda,300.0,350.0,325.0
+2026-12-03,Knolkhol,Veyangoda,430.0,460.0,445.0
+2026-12-03,Ladies Fingers,Bandarawela,100.0,110.0,105.0
+2026-12-03,Ladies Fingers,Dambulla,40.0,50.0,45.0
+2026-12-03,Ladies Fingers,Kandy,70.0,80.0,75.0
+2026-12-03,Ladies Fingers,Meegoda,90.0,120.0,105.0
+2026-12-03,Ladies Fingers,Peliyagoda,60.0,80.0,70.0
+2026-12-03,Ladies Fingers,Thambuththegama,30.0,50.0,40.0
+2026-12-03,Ladies Fingers,Veyangoda,90.0,110.0,100.0
+2026-12-03,Leeks,Bandarawela,270.0,300.0,285.0
+2026-12-03,Leeks,Dambulla,250.0,350.0,300.0
+2026-12-03,Leeks,Kandy,250.0,300.0,275.0
+2026-12-03,Leeks,Keppetipola,260.0,300.0,280.0
+2026-12-03,Leeks,Meegoda,300.0,330.0,315.0
+2026-12-03,Leeks,Nuwaraeliya,280.0,300.0,290.0
+2026-12-03,Leeks,Peliyagoda,260.0,300.0,280.0
+2026-12-03,Leeks,Thambuththegama,280.0,330.0,305.0
+2026-12-03,Leeks,Veyangoda,280.0,320.0,300.0
+2026-12-03,Lime,Bandarawela,900.0,950.0,925.0
+2026-12-03,Lime,Dambulla,750.0,800.0,775.0
+2026-12-03,Lime,Kandy,700.0,800.0,750.0
+2026-12-03,Lime,Meegoda,800.0,880.0,840.0
+2026-12-03,Lime,Peliyagoda,800.0,900.0,850.0
+2026-12-03,Lime,Thambuththegama,800.0,850.0,825.0
+2026-12-03,Lime,Veyangoda,850.0,950.0,900.0
+2026-12-03,Long Beans,Bandarawela,160.0,190.0,175.0
+2026-12-03,Long Beans,Dambulla,80.0,120.0,100.0
+2026-12-03,Long Beans,Kandy,160.0,200.0,180.0
+2026-12-03,Long Beans,Meegoda,100.0,140.0,120.0
+2026-12-03,Long Beans,Peliyagoda,150.0,200.0,175.0
+2026-12-03,Long Beans,Thambuththegama,70.0,100.0,85.0
+2026-12-03,Long Beans,Veyangoda,130.0,150.0,140.0
+2026-12-03,Luffa,Bandarawela,180.0,200.0,190.0
+2026-12-03,Luffa,Dambulla,130.0,160.0,145.0
+2026-12-03,Luffa,Kandy,150.0,180.0,165.0
+2026-12-03,Luffa,Meegoda,170.0,200.0,185.0
+2026-12-03,Luffa,Peliyagoda,180.0,250.0,215.0
+2026-12-03,Luffa,Thambuththegama,130.0,160.0,145.0
+2026-12-03,Luffa,Veyangoda,200.0,230.0,215.0
+2026-12-03,Manioc,Dambulla,70.0,100.0,85.0
+2026-12-03,Manioc,Kandy,100.0,110.0,105.0
+2026-12-03,Manioc,Keppetipola,80.0,100.0,90.0
+2026-12-03,Manioc,Meegoda,100.0,120.0,110.0
+2026-12-03,Manioc,Peliyagoda,80.0,120.0,100.0
+2026-12-03,Manioc,Thambuththegama,80.0,110.0,95.0
+2026-12-03,Manioc,Veyangoda,120.0,140.0,130.0
+2026-12-03,Potato (Imported),Bandarawela,180.0,235.0,207.5
+2026-12-03,Potato (Imported),Dambulla,130.0,240.0,185.0
+2026-12-03,Potato (Imported),Kandy,165.0,250.0,207.5
+2026-12-03,Potato (Imported),Meegoda,165.0,240.0,202.5
+2026-12-03,Potato (Imported),Peliyagoda,140.0,240.0,190.0
+2026-12-03,Potato (Imported),Thambuththegama,145.0,200.0,172.5
+2026-12-03,Potato (Imported),Veyangoda,160.0,170.0,165.0
+2026-12-03,Potato (Nuwaraeliya),Dambulla,340.0,350.0,345.0
+2026-12-03,Potato (Nuwaraeliya),Kandy,390.0,410.0,400.0
+2026-12-03,Potato (Nuwaraeliya),Meegoda,410.0,420.0,415.0
+2026-12-03,Potato (Nuwaraeliya),Nuwaraeliya,360.0,380.0,370.0
+2026-12-03,Potato (Nuwaraeliya),Peliyagoda,380.0,420.0,400.0
+2026-12-03,Potato (Nuwaraeliya),Veyangoda,410.0,420.0,415.0
+2026-12-03,Potato (Welimada),Bandarawela,350.0,360.0,355.0
+2026-12-03,Potato (Welimada),Dambulla,320.0,325.0,322.5
+2026-12-03,Potato (Welimada),Keppetipola,315.0,380.0,347.5
+2026-12-03,Potato (Welimada),Meegoda,370.0,380.0,375.0
+2026-12-03,Pumpkin,Bandarawela,120.0,130.0,125.0
+2026-12-03,Pumpkin,Dambulla,80.0,110.0,95.0
+2026-12-03,Pumpkin,Kandy,100.0,120.0,110.0
+2026-12-03,Pumpkin,Keppetipola,100.0,120.0,110.0
+2026-12-03,Pumpkin,Meegoda,110.0,130.0,120.0
+2026-12-03,Pumpkin,Peliyagoda,130.0,150.0,140.0
+2026-12-03,Pumpkin,Thambuththegama,80.0,120.0,100.0
+2026-12-03,Pumpkin,Veyangoda,80.0,100.0,90.0
+2026-12-03,Raddish,Bandarawela,110.0,120.0,115.0
+2026-12-03,Raddish,Dambulla,50.0,90.0,70.0
+2026-12-03,Raddish,Kandy,120.0,150.0,135.0
+2026-12-03,Raddish,Keppetipola,80.0,120.0,100.0
+2026-12-03,Raddish,Meegoda,130.0,150.0,140.0
+2026-12-03,Raddish,Nuwaraeliya,140.0,160.0,150.0
+2026-12-03,Raddish,Peliyagoda,70.0,100.0,85.0
+2026-12-03,Raddish,Thambuththegama,80.0,120.0,100.0
+2026-12-03,Raddish,Veyangoda,130.0,150.0,140.0
+2026-12-03,Snake Gourd,Bandarawela,260.0,270.0,265.0
+2026-12-03,Snake Gourd,Dambulla,180.0,220.0,200.0
+2026-12-03,Snake Gourd,Kandy,250.0,270.0,260.0
+2026-12-03,Snake Gourd,Meegoda,290.0,320.0,305.0
+2026-12-03,Snake Gourd,Peliyagoda,200.0,250.0,225.0
+2026-12-03,Snake Gourd,Thambuththegama,180.0,220.0,200.0
+2026-12-03,Snake Gourd,Veyangoda,250.0,300.0,275.0
+2026-12-03,Sweet Potatoe,Bandarawela,210.0,230.0,220.0
+2026-12-03,Sweet Potatoe,Dambulla,160.0,200.0,180.0
+2026-12-03,Sweet Potatoe,Kandy,190.0,210.0,200.0
+2026-12-03,Sweet Potatoe,Keppetipola,200.0,250.0,225.0
+2026-12-03,Sweet Potatoe,Meegoda,200.0,220.0,210.0
+2026-12-03,Sweet Potatoe,Peliyagoda,200.0,250.0,225.0
+2026-12-03,Sweet Potatoe,Thambuththegama,220.0,230.0,225.0
+2026-12-03,Sweet Potatoe,Veyangoda,200.0,220.0,210.0
+2026-12-03,Tomato,Bandarawela,320.0,360.0,340.0
+2026-12-03,Tomato,Dambulla,300.0,400.0,350.0
+2026-12-03,Tomato,Kandy,350.0,400.0,375.0
+2026-12-03,Tomato,Keppetipola,250.0,300.0,275.0
+2026-12-03,Tomato,Meegoda,400.0,450.0,425.0
+2026-12-03,Tomato,Nuwaraeliya,280.0,320.0,300.0
+2026-12-03,Tomato,Peliyagoda,250.0,350.0,300.0
+2026-12-03,Tomato,Thambuththegama,350.0,450.0,400.0
+2026-12-03,Tomato,Veyangoda,430.0,450.0,440.0
+2026-12-04,Ash Plantains,Bandarawela,150.0,160.0,155.0
+2026-12-04,Ash Plantains,Dambulla,130.0,150.0,140.0
+2026-12-04,Ash Plantains,Kandy,200.0,220.0,210.0
+2026-12-04,Ash Plantains,Peliyagoda,150.0,180.0,165.0
+2026-12-04,Ash Plantains,Thambuththegama,130.0,180.0,155.0
+2026-12-04,Beans,Bandarawela,300.0,350.0,325.0
+2026-12-04,Beans,Dambulla,270.0,350.0,310.0
+2026-12-04,Beans,Kandy,300.0,350.0,325.0
+2026-12-04,Beans,Keppetipola,250.0,300.0,275.0
+2026-12-04,Beans,Nuwaraeliya,320.0,350.0,335.0
+2026-12-04,Beans,Peliyagoda,250.0,350.0,300.0
+2026-12-04,Beans,Thambuththegama,330.0,380.0,355.0
+2026-12-04,Beet root,Dambulla,450.0,530.0,490.0
+2026-12-04,Beet root,Kandy,500.0,520.0,510.0
+2026-12-04,Beet root,Peliyagoda,450.0,480.0,465.0
+2026-12-04,Beet root,Thambuththegama,430.0,480.0,455.0
+2026-12-04,Beet root (N'Eliya),Bandarawela,480.0,520.0,500.0
+2026-12-04,Beet root (N'Eliya),Dambulla,450.0,460.0,455.0
+2026-12-04,Beet root (N'Eliya),Kandy,550.0,570.0,560.0
+2026-12-04,Beet root (N'Eliya),Keppetipola,450.0,500.0,475.0
+2026-12-04,Beet root (N'Eliya),Nuwaraeliya,520.0,540.0,530.0
+2026-12-04,Beet root (N'Eliya),Peliyagoda,520.0,550.0,535.0
+2026-12-04,Big Onion (Imported),Bandarawela,300.0,315.0,307.5
+2026-12-04,Big Onion (Imported),Dambulla,250.0,300.0,275.0
+2026-12-04,Big Onion (Imported),Kandy,280.0,310.0,295.0
+2026-12-04,Big Onion (Imported),Keppetipola,250.0,320.0,285.0
+2026-12-04,Big Onion (Imported),Peliyagoda,250.0,285.0,267.5
+2026-12-04,Big Onion (Imported),Thambuththegama,260.0,300.0,280.0
+2026-12-04,Big Onion (Local),Dambulla,300.0,330.0,315.0
+2026-12-04,Bitter Gourd,Bandarawela,350.0,370.0,360.0
+2026-12-04,Bitter Gourd,Dambulla,350.0,430.0,390.0
+2026-12-04,Bitter Gourd,Kandy,400.0,420.0,410.0
+2026-12-04,Bitter Gourd,Peliyagoda,400.0,450.0,425.0
+2026-12-04,Bitter Gourd,Thambuththegama,320.0,400.0,360.0
+2026-12-04,Brinjals,Bandarawela,270.0,300.0,285.0
+2026-12-04,Brinjals,Dambulla,250.0,315.0,282.5
+2026-12-04,Brinjals,Kandy,305.0,330.0,317.5
+2026-12-04,Brinjals,Peliyagoda,250.0,325.0,287.5
+2026-12-04,Brinjals,Thambuththegama,280.0,340.0,310.0
+2026-12-04,Cabbage (Kandy),Dambulla,240.0,300.0,270.0
+2026-12-04,Cabbage (Kandy),Kandy,350.0,400.0,375.0
+2026-12-04,Cabbage (Kandy),Peliyagoda,380.0,420.0,400.0
+2026-12-04,Cabbage (Kandy),Thambuththegama,350.0,400.0,375.0
+2026-12-04,Cabbage (N'Eliya),Bandarawela,260.0,310.0,285.0
+2026-12-04,Cabbage (N'Eliya),Kandy,420.0,430.0,425.0
+2026-12-04,Cabbage (N'Eliya),Keppetipola,250.0,300.0,275.0
+2026-12-04,Cabbage (N'Eliya),Nuwaraeliya,330.0,350.0,340.0
+2026-12-04,Capsicum,Bandarawela,800.0,850.0,825.0
+2026-12-04,Capsicum,Dambulla,700.0,850.0,775.0
+2026-12-04,Capsicum,Kandy,750.0,800.0,775.0
+2026-12-04,Capsicum,Keppetipola,800.0,900.0,850.0
+2026-12-04,Capsicum,Nuwaraeliya,860.0,880.0,870.0
+2026-12-04,Capsicum,Peliyagoda,600.0,700.0,650.0
+2026-12-04,Capsicum,Thambuththegama,600.0,700.0,650.0
+2026-12-04,Carrot,Bandarawela,570.0,630.0,600.0
+2026-12-04,Carrot,Dambulla,550.0,620.0,585.0
+2026-12-04,Carrot,Kandy,600.0,630.0,615.0
+2026-12-04,Carrot,Keppetipola,500.0,600.0,550.0
+2026-12-04,Carrot,Nuwaraeliya,620.0,630.0,625.0
+2026-12-04,Carrot,Peliyagoda,550.0,600.0,575.0
+2026-12-04,Carrot,Thambuththegama,650.0,700.0,675.0
+2026-12-04,Cucumber,Bandarawela,70.0,80.0,75.0
+2026-12-04,Cucumber,Dambulla,40.0,50.0,45.0
+2026-12-04,Cucumber,Kandy,80.0,90.0,85.0
+2026-12-04,Cucumber,Keppetipola,50.0,100.0,75.0
+2026-12-04,Cucumber,Peliyagoda,50.0,80.0,65.0
+2026-12-04,Cucumber,Thambuththegama,30.0,50.0,40.0
+2026-12-04,Green Chillies,Bandarawela,670.0,720.0,695.0
+2026-12-04,Green Chillies,Dambulla,700.0,800.0,750.0
+2026-12-04,Green Chillies,Kandy,750.0,800.0,775.0
+2026-12-04,Green Chillies,Keppetipola,650.0,700.0,675.0
+2026-12-04,Green Chillies,Peliyagoda,500.0,600.0,550.0
+2026-12-04,Green Chillies,Thambuththegama,550.0,600.0,575.0
+2026-12-04,Knolkhol,Bandarawela,350.0,360.0,355.0
+2026-12-04,Knolkhol,Dambulla,250.0,330.0,290.0
+2026-12-04,Knolkhol,Kandy,300.0,320.0,310.0
+2026-12-04,Knolkhol,Keppetipola,350.0,400.0,375.0
+2026-12-04,Knolkhol,Nuwaraeliya,350.0,370.0,360.0
+2026-12-04,Knolkhol,Peliyagoda,250.0,350.0,300.0
+2026-12-04,Ladies Fingers,Bandarawela,100.0,110.0,105.0
+2026-12-04,Ladies Fingers,Dambulla,40.0,50.0,45.0
+2026-12-04,Ladies Fingers,Kandy,60.0,70.0,65.0
+2026-12-04,Ladies Fingers,Peliyagoda,60.0,100.0,80.0
+2026-12-04,Ladies Fingers,Thambuththegama,40.0,50.0,45.0
+2026-12-04,Leeks,Bandarawela,260.0,280.0,270.0
+2026-12-04,Leeks,Dambulla,230.0,300.0,265.0
+2026-12-04,Leeks,Kandy,280.0,300.0,290.0
+2026-12-04,Leeks,Keppetipola,250.0,300.0,275.0
+2026-12-04,Leeks,Nuwaraeliya,280.0,300.0,290.0
+2026-12-04,Leeks,Peliyagoda,300.0,330.0,315.0
+2026-12-04,Leeks,Thambuththegama,300.0,340.0,320.0
+2026-12-04,Lime,Bandarawela,850.0,900.0,875.0
+2026-12-04,Lime,Dambulla,650.0,700.0,675.0
+2026-12-04,Lime,Kandy,600.0,700.0,650.0
+2026-12-04,Lime,Peliyagoda,800.0,900.0,850.0
+2026-12-04,Lime,Thambuththegama,800.0,850.0,825.0
+2026-12-04,Long Beans,Bandarawela,140.0,150.0,145.0
+2026-12-04,Long Beans,Dambulla,80.0,120.0,100.0
+2026-12-04,Long Beans,Kandy,150.0,170.0,160.0
+2026-12-04,Long Beans,Peliyagoda,100.0,150.0,125.0
+2026-12-04,Long Beans,Thambuththegama,70.0,100.0,85.0
+2026-12-04,Luffa,Bandarawela,170.0,180.0,175.0
+2026-12-04,Luffa,Dambulla,140.0,200.0,170.0
+2026-12-04,Luffa,Kandy,180.0,200.0,190.0
+2026-12-04,Luffa,Peliyagoda,150.0,200.0,175.0
+2026-12-04,Luffa,Thambuththegama,120.0,140.0,130.0
+2026-12-04,Manioc,Dambulla,70.0,90.0,80.0
+2026-12-04,Manioc,Kandy,100.0,110.0,105.0
+2026-12-04,Manioc,Keppetipola,80.0,110.0,95.0
+2026-12-04,Manioc,Peliyagoda,80.0,120.0,100.0
+2026-12-04,Manioc,Thambuththegama,80.0,100.0,90.0
+2026-12-04,Potato (Imported),Bandarawela,180.0,235.0,207.5
+2026-12-04,Potato (Imported),Dambulla,140.0,230.0,185.0
+2026-12-04,Potato (Imported),Kandy,160.0,250.0,205.0
+2026-12-04,Potato (Imported),Peliyagoda,140.0,240.0,190.0
+2026-12-04,Potato (Imported),Thambuththegama,150.0,200.0,175.0
+2026-12-04,Potato (Nuwaraeliya),Dambulla,340.0,350.0,345.0
+2026-12-04,Potato (Nuwaraeliya),Kandy,400.0,420.0,410.0
+2026-12-04,Potato (Nuwaraeliya),Nuwaraeliya,360.0,380.0,370.0
+2026-12-04,Potato (Nuwaraeliya),Peliyagoda,380.0,420.0,400.0
+2026-12-04,Potato (Welimada),Bandarawela,350.0,370.0,360.0
+2026-12-04,Potato (Welimada),Dambulla,310.0,320.0,315.0
+2026-12-04,Potato (Welimada),Keppetipola,330.0,380.0,355.0
+2026-12-04,Pumpkin,Bandarawela,120.0,130.0,125.0
+2026-12-04,Pumpkin,Dambulla,80.0,100.0,90.0
+2026-12-04,Pumpkin,Kandy,90.0,110.0,100.0
+2026-12-04,Pumpkin,Keppetipola,100.0,120.0,110.0
+2026-12-04,Pumpkin,Peliyagoda,120.0,130.0,125.0
+2026-12-04,Pumpkin,Thambuththegama,80.0,100.0,90.0
+2026-12-04,Raddish,Bandarawela,90.0,100.0,95.0
+2026-12-04,Raddish,Dambulla,50.0,70.0,60.0
+2026-12-04,Raddish,Kandy,120.0,130.0,125.0
+2026-12-04,Raddish,Keppetipola,50.0,100.0,75.0
+2026-12-04,Raddish,Nuwaraeliya,120.0,150.0,135.0
+2026-12-04,Raddish,Peliyagoda,80.0,100.0,90.0
+2026-12-04,Raddish,Thambuththegama,80.0,110.0,95.0
+2026-12-04,Snake Gourd,Bandarawela,250.0,260.0,255.0
+2026-12-04,Snake Gourd,Dambulla,200.0,250.0,225.0
+2026-12-04,Snake Gourd,Kandy,250.0,270.0,260.0
+2026-12-04,Snake Gourd,Peliyagoda,200.0,250.0,225.0
+2026-12-04,Snake Gourd,Thambuththegama,160.0,180.0,170.0
+2026-12-04,Sweet Potatoe,Bandarawela,220.0,230.0,225.0
+2026-12-04,Sweet Potatoe,Dambulla,160.0,200.0,180.0
+2026-12-04,Sweet Potatoe,Kandy,210.0,230.0,220.0
+2026-12-04,Sweet Potatoe,Keppetipola,200.0,250.0,225.0
+2026-12-04,Sweet Potatoe,Peliyagoda,200.0,230.0,215.0
+2026-12-04,Sweet Potatoe,Thambuththegama,200.0,220.0,210.0
+2026-12-04,Tomato,Bandarawela,300.0,340.0,320.0
+2026-12-04,Tomato,Dambulla,280.0,350.0,315.0
+2026-12-04,Tomato,Kandy,350.0,380.0,365.0
+2026-12-04,Tomato,Keppetipola,280.0,330.0,305.0
+2026-12-04,Tomato,Nuwaraeliya,280.0,320.0,300.0
+2026-12-04,Tomato,Peliyagoda,300.0,400.0,350.0
+2026-12-04,Tomato,Thambuththegama,350.0,400.0,375.0

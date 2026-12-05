@@ -80,8 +80,8 @@
   "interval_nominal": "P10-P90 (nominal 80%)",
   "holdout_start": "2025-12-01",
   "train_end": "2025-01-01",
-  "data_last_date": "2026-12-02",
-  "n_train_rows_final": 647362,
+  "data_last_date": "2026-12-04",
+  "n_train_rows_final": 742725,
   "holdout_overall": [
     {
       "model": "Persistence",
@@ -208,7 +208,42 @@
       "skill_vs_seasonal_naive": 0.5149998363065835
     }
   },
-  "git_commit": "fd7c76b",
-  "trained_at": "2026-12-04T07:53:43",
-  "note": "Metrics are from model B (train+val) scored once on the holdout; the deployed model C is refit on all data with the same hyper-parameters."
+  "git_commit": "6311dd6",
+  "trained_at": "2026-12-05T16:23:33",
+  "note": "The holdout_* figures come from the original tuned training run (version v1, data to 2026-12-02). This model is a later refit with the same hyper-parameters; its own check is refresh_evaluation.",
+  "version": "v2",
+  "refresh_evaluation": {
+    "type": "harvest dates 2026-08-06 to 2026-12-04; twin trained on harvests before 2026-02-07",
+    "n": 59775,
+    "mae_lkr_per_kg": 100.88,
+    "skill_vs_persistence": 0.0765,
+    "p10_p90_coverage": 0.7938,
+    "by_horizon": {
+      "14-45d": {
+        "n": 15479,
+        "skill_vs_persistence": 0.0323,
+        "p10_p90_coverage": 0.8085
+      },
+      "60-75d": {
+        "n": 9634,
+        "skill_vs_persistence": 0.1194,
+        "p10_p90_coverage": 0.7834
+      },
+      "90-105d": {
+        "n": 10040,
+        "skill_vs_persistence": 0.1636,
+        "p10_p90_coverage": 0.8069
+      },
+      "120-135d": {
+        "n": 9348,
+        "skill_vs_persistence": 0.0914,
+        "p10_p90_coverage": 0.7897
+      },
+      "150-180d": {
+        "n": 15274,
+        "skill_vs_persistence": 0.0023,
+        "p10_p90_coverage": 0.7793
+      }
+    }
+  }
 }
