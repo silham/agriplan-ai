@@ -40,6 +40,9 @@ See [`DATA_CARD.md`](DATA_CARD.md) for counts, columns, cleaning steps and limit
 * **Leakage controls:** all features use data ≤ decision date; labels need real observations at both ends; train/val/test are purged so no label window crosses a split; shuffled-target check; unit tests perturb future prices and assert features do not change.
 
 ## Results
+These are the results of the original tuned model (version v1, data to 2026-12-02). Later retrained versions are checked
+by the gate described under [MLOps](#mlops); see `models/registry.json`.
+
 Held-out period: forecast origins from 2025-12-01 (data to 2026-12-02), 133,183 test cases. Errors are in Rs/kg.
 
 | Model | MAE | RMSE | sMAPE | Skill vs persistence | Skill vs seasonal-naive | Direction correct |
@@ -57,6 +60,34 @@ Held-out period: forecast origins from 2025-12-01 (data to 2026-12-02), 133,183 
 
 Full tables are in [`reports/`](reports/) and the in-app *About* tab.
 
+## MLOps
+A deliberately light pipeline, using GitHub Actions and files in this repository.
+
+```mermaid
+flowchart LR
+  push[Push or pull request] --> ci[CI: tests + data and model checks]
+  cron[Mondays, or Run workflow] --> fetch[Fetch new HARTI reports]
+  fetch --> validate[Validate price table]
+  validate --> train[Retrain with tuned settings]
+  train --> gate{Quality gate}
+  gate -- pass --> publish[Commit data + new model] --> app[App redeploys]
+  gate -- fail --> keep[Commit data, keep old model, mark run failed] --> app
+```
+
+* **CI** (`.github/workflows/ci.yml`): `pytest`, then `python -m agriplan.validate`.
+* **Retraining** (`.github/workflows/retrain.yml`): `update_data.py` (new PDFs only) → `retrain.py` → `export_dataset.py` → tests → commit.
+* **Quality gate:** on harvest dates in the last 120 days, using a twin model trained only on data from before any scored forecast was made, the error must be at least **5% below** assuming today's price, P10-P90 coverage must be **70-92%**, every recommendable crop needs a recent series, and the saved model must load and give ordered, plausible quantiles.
+* **Registry** (`models/registry.json`): every attempt with its data date, code commit, scores by horizon and status (`production`, `superseded`, `rejected`).
+* **Roll back:** `git revert <retraining commit>` and push.
+* **Run by hand:** `python scripts/update_data.py && python scripts/retrain.py` (add `--dry-run` to change nothing).
+
+**Expect rejections.** The model's advantage over "the price stays the same" has fallen sharply: the original model scored
+44% in late 2025 but about 4% for forecasts made from July 2026, and below zero on harvests from October 2026. When the gate
+fails, prices are still updated and the last accepted model stays in production.
+
+Not included: live forecast monitoring, drift detection, automatic re-tuning (`scripts/train.py` is run by hand) and
+automatic Hugging Face upload, so the published dataset can lag the copy in `dataset/`.
+
 ## Run it
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -68,7 +99,7 @@ streamlit run app/streamlit_app.py              # uses the committed model + pro
 python scripts/fetch_harti.py --workers 3      # download + parse HARTI PDFs (slow; the site throttles bursts - keep workers low)
 python scripts/build_costs.py                   # DOA cost-of-cultivation tables
 python scripts/fetch_weather.py                 # Open-Meteo weather features
-python scripts/train.py --trials 15             # features, baselines, Optuna, calibration, holdout evaluation, saves models/
+python scripts/train.py --trials 15             # full re-tune: features, baselines, Optuna, calibration, holdout evaluation, saves models/
 python scripts/backtest.py                      # historical simulation of crop-choice strategies
 python scripts/export_dataset.py                # dataset/ folder + DATA_CARD.md
 pytest                                          # unit + leakage + app smoke tests
@@ -83,7 +114,8 @@ scripts/                  data building, training, backtest, dataset export
 configs/                  crop_profiles.csv (sourced durations), district_zone.csv
 data/processed/           parsed prices, DOA costs, weather features        models/  CatBoost artifact + model card
 dataset/                  publishable dataset + data card                   reports/ metrics tables, backtest results
-tests/                    parsers, leakage, profit maths, app smoke test
+tests/                    parsers, leakage, profit maths, pipeline checks, app smoke test
+.github/workflows/        CI and weekly retraining      data/interim/  parsed report rows (rebuilds prices without PDFs)
 ```
 
 ## Limitations (please read)

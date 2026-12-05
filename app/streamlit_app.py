@@ -14,16 +14,17 @@ sys.path.insert(0, str(ROOT / "src"))
 
 
 def _release_fingerprint() -> str:
-    """Changes whenever the package code, model or crop configuration changes."""
+    """Changes whenever the package code, model, price data or crop configuration changes."""
     h = hashlib.sha1()
-    for path in [*sorted((ROOT / "src/agriplan").glob("*.py")), ROOT / "models/model_card.json", ROOT / "configs/crop_profiles.csv"]:
+    for path in [*sorted((ROOT / "src/agriplan").glob("*.py")), ROOT / "models/model_card.json", ROOT / "models/registry.json",
+                 ROOT / "data/processed/prices.parquet", ROOT / "configs/crop_profiles.csv"]:
         if path.exists():
             h.update(path.read_bytes())
     return h.hexdigest()
 
 
 # A redeploy (e.g. Streamlit Community Cloud after a git push) can rerun this script while the previously imported package
-# and cached model stay in memory. Drop stale modules so new app code never runs against old code or an old model.
+# and cached model stay in memory. Drop stale modules so new app code never runs against old code, an old model or old data.
 RELEASE = _release_fingerprint()
 if getattr(sys, "_agriplan_release", None) != RELEASE:
     for name in [m for m in sys.modules if m == "agriplan" or m.startswith("agriplan.")]:
@@ -299,10 +300,20 @@ with tab_about:
     cov = pd.DataFrame(card["holdout_interval_calibrated_coverage"]).set_index("bucket")
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Price data last updated", f"{last_date:%d %b %Y}")
-    c2.metric("Model version", svc.fc.model_version.split(" ")[0])
+    c2.metric("Model version", card.get("version", "v1"))
     c3.metric("Forecast horizon trained", f"{svc.fc.hmin}-{svc.fc.hmax} days")
     c4.metric("P10-P90 holdout coverage", f"{cov.loc['ALL', 'coverage']:.0%}",
               help="Share of held-out actual prices that fell inside the (conformally calibrated) P10-P90 range.")
+    versions = json.loads((ROOT / "models/registry.json").read_text())["versions"]
+    st.caption(f"Trained {card['trained_at'][:10]} on prices to {card['data_last_date']} (code {card['git_commit']}). "
+               f"{len(versions)} model version(s) recorded in `models/registry.json`. A weekly job fetches new reports, "
+               "retrains and keeps the new model only if it passes a quality gate.")
+    if recent := card.get("refresh_evaluation"):
+        st.info(f"The current model is a retrain on newer data. The held-out tables below were measured on the original "
+                f"model (v1). The retraining gate's own recent check ({recent['type']}): error "
+                f"**{recent['skill_vs_persistence']:+.1%}** better than assuming today's price, "
+                f"**{recent['p10_p90_coverage']:.0%}** of prices inside P10-P90. Recent forecasts have been much weaker "
+                "than the held-out year as a whole.")
     overall = cov.loc["ALL", "coverage"]
     if 0.75 <= overall <= 0.85:
         verdict = "so it can be read as an approximate 80% range - not a guarantee"
