@@ -32,6 +32,9 @@ costs and ratios can be edited and the numbers recalculate. Crops that are unsui
 
 See [`DATA_CARD.md`](DATA_CARD.md) for counts, columns, cleaning steps and limitations (generated from the data by `scripts/export_dataset.py`).
 
+**Licences:** the code is MIT ([`LICENSE`](LICENSE)). The data is not covered by MIT: this project's work on it is
+CC BY-NC 4.0, and the underlying HARTI and DOA material stays with its publishers ([`DATA_LICENSE`](DATA_LICENSE)).
+
 ## Model
 * **Target:** log price change from the last observed price to the harvest date; **horizon (14-180 days) is a feature**, so one model serves every crop duration.
 * **Model:** CatBoost **multi-quantile** regressor (P10/P50/P90), categorical item/market, tuned with **Optuna** on a chronological validation period.

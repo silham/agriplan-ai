@@ -2,7 +2,7 @@
 
 Usage: python scripts/export_dataset.py
 Outputs: dataset/{prices.csv, prices.parquet, cultivation_costs.csv, crop_profiles.csv, weather_features.parquet,
-                  parse_log.csv, README.md}  and DATA_CARD.md (same text as dataset/README.md).
+                  parse_log.csv, README.md, LICENSE}  and DATA_CARD.md (same text as dataset/README.md).
 Every number in the card is computed here; nothing is typed by hand.
 """
 import shutil
@@ -53,7 +53,7 @@ def main():
         model_note = f"\nA CatBoost model trained on this data is described in the GitHub repository (model card: `models/model_card.json`).\n"
 
     text = f"""---
-license: other
+license: cc-by-nc-4.0
 language: [en]
 pretty_name: AgriPlan AI - Sri Lankan vegetable wholesale prices, costs and crop profiles
 tags: [agriculture, sri-lanka, time-series, prices, tabular]
@@ -132,13 +132,24 @@ Editions: {', '.join(sorted(costs.season.unique()))}. Older editions were exclud
 - Cost tables are single-district survey means; leaflet-derived crop durations in `crop_profiles.csv` were machine-transcribed from a scanned Sinhala leaflet and are not independently verified.
 
 ## Licence and attribution
-HARTI and DOA publish these documents publicly but do **not** state an open-data licence for redistribution of derived tables. This dataset contains only
-derived, parsed numeric tables with attribution - not the original PDFs - and is shared for **educational, non-commercial use**. If you are a rights-holder
-and want it removed, please open an issue on the GitHub repository. Weather features derive from Open-Meteo (CC BY 4.0).
+The full terms are in the `LICENSE` file of this dataset (`DATA_LICENSE` in the GitHub repository).
+
+- **This project's work** (selection, arrangement, cleaning, canonical naming, date resolution, documentation and added
+  columns): [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+- **HARTI and DOA material is not covered by that licence.** The figures and the quotations in `crop_profiles.csv` come
+  from their publications, and their websites carry "All Rights Reserved" notices. No rights over that material are
+  granted here; reusers are responsible for any permission required.
+- **Weather features** derive from Open-Meteo data and are offered under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+The dataset contains parsed tables and short source quotations, not the original PDFs. It was compiled for educational,
+non-commercial use. Rights-holders who want material removed can open an issue on the GitHub repository.
 
 ## Citation
 AgriPlan AI project (2026). *Sri Lankan vegetable wholesale prices (HARTI), DOA cost of cultivation and crop profiles - processed dataset.* Built from HARTI, DOA and Open-Meteo sources.
+https://github.com/silham/agriplan-ai
 """
+    shutil.copy(ROOT / "DATA_LICENSE", OUT / "LICENSE")
     (OUT / "README.md").write_text(text)
     (ROOT / "DATA_CARD.md").write_text(text)
     print(f"wrote dataset/ ({len(prices_pub):,} price rows) and DATA_CARD.md")
